@@ -343,22 +343,21 @@
       *, *::before, *::after { scroll-behavior: auto !important; animation-duration: .01ms !important; transition-duration: .01ms !important; }
     }
 
-    /* Teacher portrait presentation — Red & White architectural frame */
+    /* Teacher portrait presentation — Minimal studio backdrop card */
     #app .teacher-portrait-frame {
       position: relative;
-      border-radius: 22px;
-      background: #FFFFFF;
-      border: 1px solid #E5E7EB;
-      padding: 10px;
-      box-shadow: 0 18px 42px rgba(32, 33, 36, .08);
+      border-radius: 20px;
+      background: linear-gradient(180deg, #EEF2F5 0%, #DFE6ED 100%);
+      border: 1px solid rgba(30, 36, 43, 0.08);
+      overflow: hidden;
+      box-shadow: 0 16px 38px rgba(30, 36, 43, .06);
     }
     #app .teacher-portrait-frame img {
       display: block;
       width: 100%;
-      border-radius: 14px;
-      background: #FFFFFF;
       object-fit: cover;
       object-position: center 6%;
+      filter: drop-shadow(0 12px 24px rgba(30, 36, 43, 0.10));
     }
 
     /* Design 04 Hero Section — Soft Cool Grey (#EEF2F5 / #F3F5F7) & Crimson Red (#D9232E) */
@@ -403,12 +402,14 @@
     const TEACHER_PHOTO_REL_SRC = "../assets/aistudio/IMG_3103_4f8b37d5.jpeg";
     const HERO_PORTRAIT_SRC = "/assets/aistudio/IMG_3081_7230cfbc.jpeg";
 
-    /* Remove exterior white backdrop from cutout portrait while preserving interior white shirt */
+    /* Remove exterior white/studio-grey backdrop from cutout portraits while preserving interior white shirt */
     function applyHeroPortraitMatting(imgEl) {
       if (!imgEl || imgEl.dataset.matted === '1') return;
-      if (window.__heroPortraitBlobUrl) {
+      const cacheKey = imgEl.getAttribute('data-matte-key') || imgEl.getAttribute('src') || 'default';
+      window.__portraitMatteCache = window.__portraitMatteCache || {};
+      if (window.__portraitMatteCache[cacheKey]) {
         imgEl.dataset.matted = '1';
-        if (imgEl.src !== window.__heroPortraitBlobUrl) imgEl.src = window.__heroPortraitBlobUrl;
+        if (imgEl.src !== window.__portraitMatteCache[cacheKey]) imgEl.src = window.__portraitMatteCache[cacheKey];
         return;
       }
       try {
@@ -427,23 +428,24 @@
         const queue = new Int32Array(total);
         let head = 0, tail = 0;
 
-        function isExteriorWhite(idx) {
+        function isExteriorBg(idx) {
           const o = idx * 4;
           const r = d[o], g = d[o + 1], b = d[o + 2];
           const mx = r > g ? (r > b ? r : b) : (g > b ? g : b);
           const mn = r < g ? (r < b ? r : b) : (g < b ? g : b);
-          return r >= 238 && g >= 238 && b >= 238 && (mx - mn) <= 18;
+          const lum = (r + g + b) / 3;
+          return lum >= 214 && (mx - mn) <= 22;
         }
 
         function seed(x, y) {
           const idx = y * w + x;
-          if (!extMask[idx] && isExteriorWhite(idx)) {
+          if (!extMask[idx] && isExteriorBg(idx)) {
             extMask[idx] = 1;
             queue[tail++] = idx;
           }
         }
 
-        // Seed only from top, left, and right borders so the bottom crisp white shirt stays enclosed and untouched
+        // Seed only from top, left, and right borders so the interior crisp white shirt remains enclosed and untouched
         for (let x = 0; x < w; x++) seed(x, 0);
         for (let y = 0; y < h; y++) { seed(0, y); seed(w - 1, y); }
 
@@ -451,10 +453,10 @@
           const idx = queue[head++];
           const x = idx % w;
           const y = (idx - x) / w;
-          if (x > 0) { const n = idx - 1; if (!extMask[n] && isExteriorWhite(n)) { extMask[n] = 1; queue[tail++] = n; } }
-          if (x < w - 1) { const n = idx + 1; if (!extMask[n] && isExteriorWhite(n)) { extMask[n] = 1; queue[tail++] = n; } }
-          if (y > 0) { const n = idx - w; if (!extMask[n] && isExteriorWhite(n)) { extMask[n] = 1; queue[tail++] = n; } }
-          if (y < h - 1) { const n = idx + w; if (!extMask[n] && isExteriorWhite(n)) { extMask[n] = 1; queue[tail++] = n; } }
+          if (x > 0) { const n = idx - 1; if (!extMask[n] && isExteriorBg(n)) { extMask[n] = 1; queue[tail++] = n; } }
+          if (x < w - 1) { const n = idx + 1; if (!extMask[n] && isExteriorBg(n)) { extMask[n] = 1; queue[tail++] = n; } }
+          if (y > 0) { const n = idx - w; if (!extMask[n] && isExteriorBg(n)) { extMask[n] = 1; queue[tail++] = n; } }
+          if (y < h - 1) { const n = idx + w; if (!extMask[n] && isExteriorBg(n)) { extMask[n] = 1; queue[tail++] = n; } }
         }
 
         for (let i = 0; i < total; i++) {
@@ -463,7 +465,7 @@
           }
         }
 
-        // Smooth 1px anti-aliased boundary feathering around hair & blazer edges
+        // Smooth 2px anti-aliased boundary feathering around hair & blazer edges
         for (let y = 1; y < h - 1; y++) {
           for (let x = 1; x < w - 1; x++) {
             const idx = y * w + x;
@@ -473,8 +475,8 @@
               const r = d[o], g = d[o + 1], b = d[o + 2];
               const lum = (r + g + b) / 3;
               const mx = Math.max(r, g, b), mn = Math.min(r, g, b);
-              if (lum > 205 && (mx - mn) < 28) {
-                const factor = Math.max(0, Math.min(1, (242 - lum) / 38));
+              if (lum > 192 && (mx - mn) < 28) {
+                const factor = Math.max(0, Math.min(1, (222 - lum) / 32));
                 d[o + 3] = Math.round(d[o + 3] * factor);
               }
             }
@@ -485,14 +487,21 @@
         canvas.toBlob(function (blob) {
           if (!blob) return;
           const url = URL.createObjectURL(blob);
-          window.__heroPortraitBlobUrl = url;
+          window.__portraitMatteCache[cacheKey] = url;
           imgEl.dataset.matted = '1';
           imgEl.src = url;
         }, 'image/png');
       } catch (err) {
-        // Keep original image gracefully if canvas read is restricted
         imgEl.dataset.matted = '1';
       }
+    }
+
+    function hydratePortraitMattes() {
+      document.querySelectorAll('img.js-portrait-matte').forEach(function (el) {
+        if (el.complete && el.naturalWidth > 0) {
+          applyHeroPortraitMatting(el);
+        }
+      });
     }
 
     const TRANSLATIONS = {
@@ -1606,8 +1615,13 @@
         document.querySelectorAll('[data-platform-tab]').forEach(btn => {
           const active = btn.getAttribute('data-platform-tab') === tab;
           btn.className = active
-            ? 'w-full text-left p-4 rounded-xl border border-[#B91C1C] bg-[#FEF2F2] transition flex items-start gap-3'
-            : 'w-full text-left p-4 rounded-xl border border-[#E5E7EB] bg-white hover:border-[#FECACA] transition flex items-start gap-3';
+            ? 'w-full text-left p-4 rounded-xl border border-[#D9232E]/50 bg-white shadow-sm transition flex items-start gap-3'
+            : 'w-full text-left p-4 rounded-xl border border-[#1E242B]/[0.08] bg-white/70 hover:bg-white hover:border-[#1E242B]/20 transition flex items-start gap-3';
+          if (btn.firstElementChild) {
+            btn.firstElementChild.className = active
+              ? 'w-9 h-9 rounded-lg bg-[#D9232E] text-white flex items-center justify-center shrink-0 mt-0.5'
+              : 'w-9 h-9 rounded-lg bg-[#EEF2F5] text-[#D9232E] flex items-center justify-center shrink-0 mt-0.5';
+          }
         });
         if (window.lucide) lucide.createIcons();
       } else {
@@ -1656,8 +1670,8 @@
           <header class="hero-design04-header sticky top-0 z-40 bg-[#EEF2F5]/92 backdrop-blur-md border-b border-[#1E242B]/[0.06] cp-safe-top">
             <div class="max-w-[1380px] mx-auto px-4 sm:px-8 lg:px-14 h-16 sm:h-[72px] flex items-center justify-between gap-4">
               <!-- Mobile Brand Wordmark -->
-              <button type="button" onclick="openLandingView()" class="md:hidden font-display font-extrabold text-xl tracking-wide uppercase text-[#1E242B] whitespace-nowrap shrink-0 text-left">
-                ISHAM CHAMARA
+              <button type="button" onclick="openLandingView()" class="md:hidden font-display font-extrabold text-[22px] tracking-wide uppercase text-[#1E242B] whitespace-nowrap shrink-0 text-left">
+                ISHAN CHAMARA
               </button>
 
               <!-- Desktop Center-Left Spacer + Primary Navigation -->
@@ -1716,14 +1730,14 @@
             ` : ''}
           </header>
 
-          <!-- A. HERO SECTION (Design 04 — 16:9 Widescreen Desktop Composition) -->
+          <!-- A. HERO SECTION (Design 04 — 16:9 Widescreen Desktop & Clean Mobile Composition) -->
           <section class="hero-design04-canvas relative overflow-hidden border-b border-[#1E242B]/[0.08]">
             <!-- Subtle Geometric & Architectural Background Elements -->
             <div class="hidden lg:block absolute top-16 left-[5.5%] w-40 h-40 rounded-2xl bg-white/40 pointer-events-none" aria-hidden="true"></div>
             <div class="hidden sm:block absolute -bottom-16 -left-12 w-56 h-56 rounded-full bg-white/45 pointer-events-none" aria-hidden="true"></div>
 
-            <!-- Right-Side Architectural Grid & Soft Cool Slate Geometric Backdrop -->
-            <div class="hidden sm:block absolute inset-y-0 right-0 w-full lg:w-[56%] hero-design04-grid pointer-events-none" aria-hidden="true"></div>
+            <!-- Architectural Grid & Soft Cool Slate Geometric Backdrop -->
+            <div class="absolute inset-y-0 right-0 w-full lg:w-[56%] hero-design04-grid opacity-75 sm:opacity-100 pointer-events-none" aria-hidden="true"></div>
             <div class="hidden lg:block absolute top-[12%] right-[13%] w-[26%] h-[74%] rounded-tl-[48px] bg-[#DCE4EC]/55 pointer-events-none" aria-hidden="true"></div>
 
             <!-- Softly Blurred Crimson Red Accent Bars -->
@@ -1731,155 +1745,92 @@
             <div class="hidden sm:block absolute bottom-[22%] left-[44%] w-64 h-6 rounded-full hero-design04-accent-bar" aria-hidden="true"></div>
 
             <!-- Two-Column Hero Container -->
-            <div class="relative z-10 max-w-[1380px] mx-auto px-4 sm:px-8 lg:px-14 pt-8 sm:pt-12 lg:pt-6 lg:min-h-[calc(100dvh-72px)] lg:max-h-[820px] grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-4 items-end">
+            <div class="relative z-10 max-w-[1380px] mx-auto px-4 sm:px-8 lg:px-14 pt-7 sm:pt-12 lg:pt-6 lg:min-h-[calc(100dvh-72px)] lg:max-h-[820px] grid grid-cols-1 lg:grid-cols-12 gap-6 lg:gap-4 items-end">
               <!-- Left Side: Brand Name, Course Info, Headline, Subtitle & CTAs -->
-              <div class="lg:col-span-7 self-center pb-2 sm:pb-6 lg:pb-14 space-y-5 sm:space-y-6">
+              <div class="lg:col-span-7 self-center pb-1 sm:pb-6 lg:pb-14 space-y-4 sm:space-y-6">
                 <div>
-                  <h1 class="font-display text-[46px] sm:text-[64px] lg:text-[76px] xl:text-[84px] font-extrabold uppercase tracking-[-0.015em] leading-[0.94] text-[#1E242B]">
-                    ISHAM CHAMARA
+                  <h1 class="font-display text-[44px] sm:text-[64px] lg:text-[76px] xl:text-[84px] font-extrabold uppercase tracking-[-0.015em] leading-[0.94] text-[#1E242B]">
+                    ISHAN CHAMARA
                   </h1>
                   <p class="mt-2 sm:mt-2.5 flex flex-wrap items-baseline gap-x-2.5 gap-y-1">
-                    <span class="text-[22px] sm:text-[32px] lg:text-[38px] font-light uppercase tracking-[0.04em] leading-none text-[#1E242B]">ACCOUNTING</span>
+                    <span class="text-[21px] sm:text-[32px] lg:text-[38px] font-light uppercase tracking-[0.04em] leading-none text-[#1E242B]">ACCOUNTING</span>
                     <span class="text-[18px] sm:text-[24px] font-extralight text-[#1E242B]/30 select-none" aria-hidden="true">|</span>
                     <span class="text-[13px] sm:text-[16px] lg:text-[18px] font-semibold uppercase tracking-[0.08em] text-[#D9232E]">ONLINE CLASSES</span>
                   </p>
                 </div>
 
-                <div class="space-y-2 pt-1 max-w-xl">
-                  <p class="text-[20px] sm:text-[24px] lg:text-[26px] font-medium text-[#1E242B] leading-[1.3] tracking-[-0.01em]" style="text-wrap: balance;">
+                <div class="space-y-1.5 sm:space-y-2 pt-0.5 max-w-xl">
+                  <p class="text-[19px] sm:text-[24px] lg:text-[26px] font-medium text-[#1E242B] leading-[1.3] tracking-[-0.01em]" style="text-wrap: balance;">
                     Master Accounting with Expert Guidance
                   </p>
-                  <p class="text-[16px] sm:text-[18px] lg:text-[20px] font-normal text-[#1E242B]/80 leading-[1.5]">
+                  <p class="text-[15px] sm:text-[18px] lg:text-[20px] font-normal text-[#1E242B]/75 leading-[1.5]">
                     Simplified lessons for your success
                   </p>
                 </div>
 
-                <div class="flex flex-col sm:flex-row items-stretch sm:items-center gap-4 sm:gap-7 pt-2">
+                <div class="flex flex-col sm:flex-row items-stretch sm:items-center gap-3.5 sm:gap-7 pt-2">
                   <button type="button" onclick="openEnrollmentModal()" class="w-full sm:w-auto min-h-[48px] px-8 py-3 rounded-lg bg-[#D9232E] hover:bg-[#E11D2A] text-white font-semibold text-sm sm:text-[15px] inline-flex items-center justify-center shadow-[0_10px_24px_rgba(217,35,46,0.22)] transition whitespace-nowrap shrink-0">
                     Enroll Now
                   </button>
-                  <button type="button" onclick="scrollToSection('about-teacher')" class="min-h-[44px] px-2 py-2 text-[#1E242B] hover:text-[#D9232E] font-medium text-sm sm:text-[15px] underline underline-offset-4 decoration-[#1E242B]/65 hover:decoration-[#D9232E] inline-flex items-center justify-center sm:justify-start transition whitespace-nowrap shrink-0">
+                  <button type="button" onclick="scrollToSection('landing-courses')" class="min-h-[44px] px-2 py-2 text-[#1E242B] hover:text-[#D9232E] font-medium text-sm sm:text-[15px] underline underline-offset-4 decoration-[#1E242B]/65 hover:decoration-[#D9232E] inline-flex items-center justify-center sm:justify-start transition whitespace-nowrap shrink-0">
                     Learn More
                   </button>
                 </div>
               </div>
 
               <!-- Right Side: Educator Original Reference Photograph -->
-              <div class="lg:col-span-5 relative flex items-end justify-center lg:justify-end self-end">
+              <div class="lg:col-span-5 relative flex items-end justify-center lg:justify-end self-end pt-2 lg:pt-0">
+                <div class="lg:hidden absolute bottom-0 inset-x-6 h-[84%] rounded-t-[36px] bg-[#DCE4EC]/55 pointer-events-none" aria-hidden="true"></div>
                 <img
                   src="${HERO_PORTRAIT_SRC}"
-                  alt="Isham Chamara — Accounting Educator"
+                  data-matte-key="hero-red-blazer"
+                  alt="Ishan Chamara — Accounting Educator"
                   onload="applyHeroPortraitMatting(this)"
                   onerror="if(!this.dataset.fb){this.dataset.fb='1';this.src='../assets/aistudio/IMG_3081_7230cfbc.jpeg';}else if(this.dataset.fb==='1'){this.dataset.fb='2';this.src=TEACHER_PHOTO_SRC;}else{this.style.display='none';}"
-                  class="hero-design04-portrait relative z-10 w-auto max-w-full h-[380px] sm:h-[490px] lg:h-[min(calc(100dvh-96px),680px)] object-contain object-bottom block select-none"
+                  class="js-portrait-matte hero-design04-portrait relative z-10 w-auto max-w-full h-[330px] sm:h-[460px] lg:h-[min(calc(100dvh-96px),680px)] object-contain object-bottom block select-none"
                 />
               </div>
             </div>
           </section>
 
-          <!-- B. ABOUT THE TEACHER -->
-          ${cfg.showAboutSection ? `
-            <section id="about-teacher" class="bg-[#F5F5F5] border-b border-[#E5E7EB] py-12 sm:py-20">
-              <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 grid lg:grid-cols-12 gap-8 sm:gap-10 lg:gap-12 items-start">
-                ${hasAboutMedia ? `
-                  <div class="lg:col-span-4 space-y-4">
-                    ${cfg.showAboutPhoto !== false ? `
-                      <div class="teacher-portrait-frame max-w-sm mx-auto lg:mx-0">
-                        <img src="${escHtml(teacherPhotoSrc)}" alt="${escHtml(cfg.teacherName)} — Accountancy Teacher Portrait" class="h-[320px] sm:h-[390px]" loading="lazy" onerror="if(!this.dataset.fb){this.dataset.fb='1';this.src='${TEACHER_PHOTO_SRC}';}else if(this.dataset.fb==='1'){this.dataset.fb='2';this.src='${TEACHER_PHOTO_REL_SRC}';}" />
-                      </div>
-                    ` : ''}
-                    ${cfg.showTeacherPhone && phoneDisplay ? `
-                      <div class="bg-white border border-[#E5E7EB] rounded-2xl p-4 flex items-center justify-between gap-3 max-w-sm mx-auto lg:mx-0">
-                        <div class="min-w-0">
-                          <div class="text-[11px] font-bold uppercase tracking-wider text-[#6B7280]">Direct Inquiry</div>
-                          <div class="text-sm font-extrabold text-[#202124] font-mono mt-0.5">${escHtml(phoneDisplay)}</div>
-                        </div>
-                        <a href="${telHref}" class="min-h-[44px] px-4 py-2 rounded-xl bg-[#B91C1C] hover:bg-[#E53935] text-white text-xs font-bold inline-flex items-center gap-1.5 shrink-0 transition">
-                          <i data-lucide="phone" class="w-3.5 h-3.5"></i> Call
-                        </a>
-                      </div>
-                    ` : ''}
-                  </div>
-                ` : ''}
-
-                <div class="${hasAboutMedia ? 'lg:col-span-8' : 'lg:col-span-12'} space-y-6">
-                  <div>
-                    <p class="text-xs font-extrabold uppercase tracking-[0.18em] text-[#B91C1C]">About The Teacher</p>
-                    <h2 class="text-3xl sm:text-4xl font-extrabold text-[#202124] tracking-tight mt-2">
-                      ${escHtml(cfg.teacherName)}
-                    </h2>
-                    ${cfg.teacherSubtitle ? `
-                      <p class="text-base font-bold text-[#B91C1C] mt-1">
-                        ${escHtml(cfg.teacherSubtitle)}
-                      </p>
-                    ` : ''}
-                  </div>
-
-                  ${cfg.teacherBio ? `
-                    <p class="text-base text-[#6B7280] leading-relaxed max-w-3xl">
-                      ${escHtml(cfg.teacherBio)}
-                    </p>
-                  ` : ''}
-
-                  ${visibleTeacherCards.length ? `
-                    <div class="grid sm:grid-cols-2 gap-4">
-                      ${visibleTeacherCards.map(card => `
-                        <div class="bg-white border border-[#E5E7EB] rounded-2xl p-5 flex items-start gap-3.5">
-                          <div class="w-10 h-10 rounded-xl bg-[#FEF2F2] text-[#B91C1C] flex items-center justify-center shrink-0">
-                            <i data-lucide="${escHtml(card.icon || 'award')}" class="w-5 h-5"></i>
-                          </div>
-                          <div>
-                            ${card.label ? `<div class="text-xs font-bold uppercase tracking-wider text-[#6B7280]">${escHtml(card.label)}</div>` : ''}
-                            ${card.title ? `<div class="text-sm font-extrabold text-[#202124] mt-1">${escHtml(card.title)}</div>` : ''}
-                            ${card.detail ? `<div class="text-xs text-[#6B7280] mt-1">${escHtml(card.detail)}</div>` : ''}
-                          </div>
-                        </div>
-                      `).join('')}
-                    </div>
-                  ` : ''}
-                </div>
-              </div>
-            </section>
-          ` : ''}
-
-          <!-- C. COURSES & CLASSES -->
+          <!-- B. COURSES & CLASSES (Placed first below Hero for clean section pacing & zero adjacent duplicate portraits on mobile) -->
           ${cfg.showCoursesSection && visibleCourses.length ? `
-            <section id="landing-courses" class="bg-white border-b border-[#E5E7EB] py-16 sm:py-20">
+            <section id="landing-courses" class="bg-white border-b border-[#1E242B]/[0.08] py-14 sm:py-20 lg:py-24">
               <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-                <div class="flex flex-col md:flex-row md:items-end justify-between gap-4 mb-12">
+                <div class="flex flex-col md:flex-row md:items-end justify-between gap-4 mb-10 sm:mb-14">
                   <div class="max-w-2xl">
-                    <p class="text-xs font-extrabold uppercase tracking-[0.18em] text-[#B91C1C]">Courses &amp; Classes</p>
-                    <h2 class="text-3xl sm:text-4xl font-extrabold text-[#202124] tracking-tight mt-2">
+                    <p class="text-xs font-bold uppercase tracking-[0.18em] text-[#D9232E]">Programmes &amp; Batches</p>
+                    <h2 class="text-2xl sm:text-4xl font-extrabold text-[#1E242B] tracking-tight mt-2" style="text-wrap: balance;">
                       ${escHtml(cfg.coursesHeading)}
                     </h2>
                   </div>
                   ${cfg.coursesSubtitle ? `
-                    <p class="text-sm text-[#6B7280] max-w-md">${escHtml(cfg.coursesSubtitle)}</p>
+                    <p class="text-sm text-[#1E242B]/65 max-w-md leading-relaxed">${escHtml(cfg.coursesSubtitle)}</p>
                   ` : ''}
                 </div>
 
-                <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+                <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5 sm:gap-6">
                   ${visibleCourses.map(course => `
-                    <article class="bg-white border border-[#E5E7EB] hover:border-[#B91C1C] rounded-2xl p-6 flex flex-col justify-between transition">
+                    <article class="bg-[#F3F5F7]/65 hover:bg-white border border-[#1E242B]/[0.09] hover:border-[#D9232E]/45 rounded-2xl p-6 flex flex-col justify-between transition">
                       <div>
                         <div class="flex items-center justify-between gap-3 mb-5">
-                          <div class="w-11 h-11 rounded-xl bg-[#FEF2F2] text-[#B91C1C] flex items-center justify-center shrink-0">
+                          <div class="w-10 h-10 rounded-xl bg-white border border-[#1E242B]/[0.08] text-[#D9232E] flex items-center justify-center shrink-0">
                             <i data-lucide="${escHtml(course.icon || 'book-open-check')}" class="w-5 h-5"></i>
                           </div>
                           ${course.badge ? `
-                            <span class="text-[11px] font-bold uppercase tracking-wider text-[#B91C1C]">
+                            <span class="text-[11px] font-bold uppercase tracking-[0.14em] text-[#D9232E]">
                               ${escHtml(course.badge)}
                             </span>
                           ` : ''}
                         </div>
 
-                        <h3 class="text-lg font-extrabold text-[#202124]">${escHtml(course.title)}</h3>
-                        <p class="text-sm text-[#6B7280] leading-relaxed mt-2.5">${escHtml(course.shortDesc)}</p>
+                        <h3 class="text-lg font-bold text-[#1E242B] tracking-tight">${escHtml(course.title)}</h3>
+                        <p class="text-sm text-[#1E242B]/70 leading-relaxed mt-2.5">${escHtml(course.shortDesc)}</p>
                       </div>
 
-                      <div class="pt-5 mt-6 border-t border-[#E5E7EB] flex items-center justify-between gap-3">
-                        <span class="text-xs font-semibold text-[#6B7280]">${escHtml(course.statusLabel || '')}</span>
-                        <button type="button" onclick="openCourseModal('${escHtml(course.id)}')" class="min-h-[44px] px-4 py-2 rounded-xl bg-[#B91C1C] hover:bg-[#E53935] text-white text-xs font-bold inline-flex items-center gap-1.5 shrink-0 transition">
+                      <div class="pt-5 mt-6 border-t border-[#1E242B]/[0.08] flex items-center justify-between gap-3">
+                        <span class="text-xs font-medium text-[#1E242B]/60">${escHtml(course.statusLabel || '')}</span>
+                        <button type="button" onclick="openCourseModal('${escHtml(course.id)}')" class="min-h-[44px] px-4 py-2 rounded-lg bg-[#D9232E] hover:bg-[#E11D2A] text-white text-xs font-semibold inline-flex items-center gap-1.5 shrink-0 transition">
                           <span>Explore Course</span>
                           <i data-lucide="arrow-right" class="w-3.5 h-3.5"></i>
                         </button>
@@ -1891,32 +1842,104 @@
             </section>
           ` : ''}
 
+          <!-- C. ABOUT THE TEACHER -->
+          ${cfg.showAboutSection ? `
+            <section id="about-teacher" class="bg-[#F3F5F7] border-b border-[#1E242B]/[0.08] py-14 sm:py-20 lg:py-24">
+              <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 grid lg:grid-cols-12 gap-8 sm:gap-10 lg:gap-12 items-start">
+                ${hasAboutMedia ? `
+                  <div class="lg:col-span-4 space-y-4">
+                    ${cfg.showAboutPhoto !== false ? `
+                      <div class="teacher-portrait-frame max-w-xs sm:max-w-sm mx-auto lg:mx-0">
+                        <img
+                          src="${escHtml(teacherPhotoSrc)}"
+                          data-matte-key="about-red-blazer"
+                          alt="${escHtml(cfg.teacherName)} — Accountancy Teacher Portrait"
+                          class="js-portrait-matte h-[320px] sm:h-[380px]"
+                          onload="applyHeroPortraitMatting(this)"
+                          onerror="if(!this.dataset.fb){this.dataset.fb='1';this.src='${TEACHER_PHOTO_SRC}';}else if(this.dataset.fb==='1'){this.dataset.fb='2';this.src='${TEACHER_PHOTO_REL_SRC}';}"
+                        />
+                      </div>
+                    ` : ''}
+                    ${cfg.showTeacherPhone && phoneDisplay ? `
+                      <div class="bg-white border border-[#1E242B]/[0.08] rounded-2xl p-4 flex items-center justify-between gap-3 max-w-xs sm:max-w-sm mx-auto lg:mx-0">
+                        <div class="min-w-0">
+                          <div class="text-[11px] font-bold uppercase tracking-wider text-[#1E242B]/55">Direct Inquiry</div>
+                          <div class="text-sm font-bold text-[#1E242B] font-mono tabular-nums mt-0.5">${escHtml(phoneDisplay)}</div>
+                        </div>
+                        <a href="${telHref}" class="min-h-[44px] px-4 py-2 rounded-lg bg-[#D9232E] hover:bg-[#E11D2A] text-white text-xs font-semibold inline-flex items-center gap-1.5 shrink-0 transition">
+                          <i data-lucide="phone" class="w-3.5 h-3.5"></i> Call
+                        </a>
+                      </div>
+                    ` : ''}
+                  </div>
+                ` : ''}
+
+                <div class="${hasAboutMedia ? 'lg:col-span-8' : 'lg:col-span-12'} space-y-6">
+                  <div>
+                    <p class="text-xs font-bold uppercase tracking-[0.18em] text-[#D9232E]">About The Educator</p>
+                    <h2 class="text-2xl sm:text-4xl font-extrabold text-[#1E242B] tracking-tight mt-2">
+                      ${escHtml(cfg.teacherName)}
+                    </h2>
+                    ${cfg.teacherSubtitle ? `
+                      <p class="text-sm sm:text-base font-semibold text-[#D9232E] mt-1">
+                        ${escHtml(cfg.teacherSubtitle)}
+                      </p>
+                    ` : ''}
+                  </div>
+
+                  ${cfg.teacherBio ? `
+                    <p class="text-sm sm:text-base text-[#1E242B]/75 leading-relaxed max-w-3xl">
+                      ${escHtml(cfg.teacherBio)}
+                    </p>
+                  ` : ''}
+
+                  ${visibleTeacherCards.length ? `
+                    <div class="grid sm:grid-cols-2 gap-4">
+                      ${visibleTeacherCards.map(card => `
+                        <div class="bg-white border border-[#1E242B]/[0.08] rounded-2xl p-5 flex items-start gap-3.5">
+                          <div class="w-10 h-10 rounded-xl bg-[#EEF2F5] text-[#D9232E] flex items-center justify-center shrink-0">
+                            <i data-lucide="${escHtml(card.icon || 'award')}" class="w-5 h-5"></i>
+                          </div>
+                          <div>
+                            ${card.label ? `<div class="text-[11px] font-bold uppercase tracking-wider text-[#1E242B]/55">${escHtml(card.label)}</div>` : ''}
+                            ${card.title ? `<div class="text-sm font-bold text-[#1E242B] mt-1">${escHtml(card.title)}</div>` : ''}
+                            ${card.detail ? `<div class="text-xs text-[#1E242B]/65 mt-1">${escHtml(card.detail)}</div>` : ''}
+                          </div>
+                        </div>
+                      `).join('')}
+                    </div>
+                  ` : ''}
+                </div>
+              </div>
+            </section>
+          ` : ''}
+
           <!-- D. WHY CHOOSE US -->
           ${cfg.showWhyUsSection && visibleWhyItems.length ? `
-            <section id="why-choose-us" class="bg-[#F5F5F5] border-b border-[#E5E7EB] py-12 sm:py-20">
+            <section id="why-choose-us" class="bg-white border-b border-[#1E242B]/[0.08] py-14 sm:py-20 lg:py-24">
               <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-                <div class="max-w-2xl mb-10 sm:mb-12">
-                  <p class="text-xs font-extrabold uppercase tracking-[0.18em] text-[#B91C1C]">Why Choose Us</p>
-                  <h2 class="text-2xl sm:text-4xl font-extrabold text-[#202124] tracking-tight mt-2">
+                <div class="max-w-2xl mb-10 sm:mb-14">
+                  <p class="text-xs font-bold uppercase tracking-[0.18em] text-[#D9232E]">Teaching Methodology</p>
+                  <h2 class="text-2xl sm:text-4xl font-extrabold text-[#1E242B] tracking-tight mt-2" style="text-wrap: balance;">
                     ${escHtml(cfg.whyUsHeading)}
                   </h2>
                   ${cfg.whyUsSubtitle ? `
-                    <p class="text-sm sm:text-base text-[#6B7280] mt-3 leading-relaxed">${escHtml(cfg.whyUsSubtitle)}</p>
+                    <p class="text-sm sm:text-base text-[#1E242B]/65 mt-3 leading-relaxed">${escHtml(cfg.whyUsSubtitle)}</p>
                   ` : ''}
                 </div>
 
                 <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5 sm:gap-6">
                   ${visibleWhyItems.map((item, idx) => `
-                    <div class="bg-white border border-[#E5E7EB] rounded-2xl p-5 sm:p-6 space-y-4">
+                    <div class="bg-[#F3F5F7]/65 border border-[#1E242B]/[0.08] rounded-2xl p-5 sm:p-6 space-y-4">
                       <div class="flex items-center justify-between">
-                        <div class="w-11 h-11 rounded-xl bg-[#FEF2F2] text-[#B91C1C] flex items-center justify-center">
+                        <div class="w-10 h-10 rounded-xl bg-white border border-[#1E242B]/[0.08] text-[#D9232E] flex items-center justify-center">
                           <i data-lucide="${escHtml(item.icon || 'check-circle-2')}" class="w-5 h-5"></i>
                         </div>
-                        <span class="font-mono text-xs font-bold text-[#6B7280]">${String(idx + 1).padStart(2, '0')}</span>
+                        <span class="font-mono text-xs font-semibold text-[#1E242B]/45 tabular-nums">${String(idx + 1).padStart(2, '0')}</span>
                       </div>
                       <div>
-                        <h3 class="text-lg font-extrabold text-[#202124]">${escHtml(item.title)}</h3>
-                        <p class="text-sm text-[#6B7280] leading-relaxed mt-2">${escHtml(item.desc)}</p>
+                        <h3 class="text-base sm:text-lg font-bold text-[#1E242B]">${escHtml(item.title)}</h3>
+                        <p class="text-sm text-[#1E242B]/70 leading-relaxed mt-2">${escHtml(item.desc)}</p>
                       </div>
                     </div>
                   `).join('')}
@@ -1927,16 +1950,16 @@
 
           <!-- E. ONLINE LEARNING PLATFORM SHOWCASE -->
           ${cfg.showPlatformSection ? `
-            <section id="online-platform" class="bg-white border-b border-[#E5E7EB] py-12 sm:py-20">
+            <section id="online-platform" class="bg-[#F3F5F7] border-b border-[#1E242B]/[0.08] py-14 sm:py-20 lg:py-24">
               <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-10 sm:space-y-12">
                 <div class="flex flex-col md:flex-row md:items-end justify-between gap-4">
                   <div class="max-w-2xl">
-                    <p class="text-xs font-extrabold uppercase tracking-[0.18em] text-[#B91C1C]">Online Learning Platform</p>
-                    <h2 class="text-2xl sm:text-4xl font-extrabold text-[#202124] tracking-tight mt-2">
+                    <p class="text-xs font-bold uppercase tracking-[0.18em] text-[#D9232E]">Online Learning Platform</p>
+                    <h2 class="text-2xl sm:text-4xl font-extrabold text-[#1E242B] tracking-tight mt-2" style="text-wrap: balance;">
                       Your Digital Accountancy Examination Hub
                     </h2>
                   </div>
-                  <p class="text-sm text-[#6B7280] max-w-md">
+                  <p class="text-sm text-[#1E242B]/65 max-w-md">
                     Inspect the live student examination tools built directly into this platform before signing in.
                   </p>
                 </div>
@@ -1951,13 +1974,13 @@
                     ].map(tab => {
                       const isActive = activeTab === tab.id;
                       return `
-                        <button type="button" data-platform-tab="${tab.id}" onclick="setPlatformPreviewTab('${tab.id}')" class="w-full text-left p-4 rounded-xl border ${isActive ? 'border-[#B91C1C] bg-[#FEF2F2]' : 'border-[#E5E7EB] bg-white hover:border-[#FECACA]'} transition flex items-start gap-3">
-                          <div class="w-9 h-9 rounded-lg ${isActive ? 'bg-[#B91C1C] text-white' : 'bg-[#F5F5F5] text-[#B91C1C]'} flex items-center justify-center shrink-0 mt-0.5">
+                        <button type="button" data-platform-tab="${tab.id}" onclick="setPlatformPreviewTab('${tab.id}')" class="w-full text-left p-4 rounded-xl border ${isActive ? 'border-[#D9232E]/50 bg-white shadow-sm' : 'border-[#1E242B]/[0.08] bg-white/70 hover:bg-white hover:border-[#1E242B]/20'} transition flex items-start gap-3">
+                          <div class="w-9 h-9 rounded-lg ${isActive ? 'bg-[#D9232E] text-white' : 'bg-[#EEF2F5] text-[#D9232E]'} flex items-center justify-center shrink-0 mt-0.5">
                             <i data-lucide="${tab.icon}" class="w-4 h-4"></i>
                           </div>
                           <div>
-                            <div class="text-sm font-extrabold text-[#202124]">${tab.title}</div>
-                            <div class="text-xs text-[#6B7280] mt-1 leading-relaxed">${tab.desc}</div>
+                            <div class="text-sm font-bold text-[#1E242B]">${tab.title}</div>
+                            <div class="text-xs text-[#1E242B]/65 mt-1 leading-relaxed">${tab.desc}</div>
                           </div>
                         </button>
                       `;
@@ -1970,42 +1993,42 @@
                 </div>
 
                 ${cfg.showPortalCards ? `
-                  <div class="grid md:grid-cols-2 gap-6 pt-4">
-                    <div class="bg-[#F5F5F5] border border-[#E5E7EB] rounded-2xl p-5 sm:p-7 flex flex-col justify-between gap-6">
+                  <div class="grid md:grid-cols-2 gap-6 pt-2">
+                    <div class="bg-white border border-[#1E242B]/[0.08] rounded-2xl p-5 sm:p-7 flex flex-col justify-between gap-6">
                       <div>
-                        <div class="inline-flex items-center gap-2 text-xs font-extrabold uppercase tracking-wider text-[#B91C1C]">
+                        <div class="inline-flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-[#D9232E]">
                           <i data-lucide="graduation-cap" class="w-4 h-4"></i> For Enrolled Students
                         </div>
-                        <h3 class="text-xl font-extrabold text-[#202124] mt-2">${t('studentPortalTitle')}</h3>
-                        <p class="text-sm text-[#6B7280] mt-2 leading-relaxed">${t('studentPortalDesc')}</p>
-                        <ul class="mt-4 space-y-2 text-xs font-medium text-[#202124]">
-                          <li class="flex items-center gap-2"><i data-lucide="check" class="w-4 h-4 text-[#B91C1C] shrink-0"></i> <span>${t('studentCheck1')}</span></li>
-                          <li class="flex items-center gap-2"><i data-lucide="check" class="w-4 h-4 text-[#B91C1C] shrink-0"></i> <span>${t('studentCheck2')}</span></li>
-                          <li class="flex items-center gap-2"><i data-lucide="check" class="w-4 h-4 text-[#B91C1C] shrink-0"></i> <span>${t('studentCheck3')}</span></li>
+                        <h3 class="text-xl font-bold text-[#1E242B] mt-2">${t('studentPortalTitle')}</h3>
+                        <p class="text-sm text-[#1E242B]/70 mt-2 leading-relaxed">${t('studentPortalDesc')}</p>
+                        <ul class="mt-4 space-y-2 text-xs font-medium text-[#1E242B]">
+                          <li class="flex items-center gap-2"><i data-lucide="check" class="w-4 h-4 text-[#D9232E] shrink-0"></i> <span>${t('studentCheck1')}</span></li>
+                          <li class="flex items-center gap-2"><i data-lucide="check" class="w-4 h-4 text-[#D9232E] shrink-0"></i> <span>${t('studentCheck2')}</span></li>
+                          <li class="flex items-center gap-2"><i data-lucide="check" class="w-4 h-4 text-[#D9232E] shrink-0"></i> <span>${t('studentCheck3')}</span></li>
                         </ul>
                       </div>
-                      <button type="button" onclick="openAuthView('login')" class="w-full min-h-[46px] py-3 px-5 rounded-xl bg-[#B91C1C] hover:bg-[#E53935] text-white font-bold text-xs flex items-center justify-center gap-2 transition">
+                      <button type="button" onclick="openAuthView('login')" class="w-full min-h-[46px] py-3 px-5 rounded-lg bg-[#D9232E] hover:bg-[#E11D2A] text-white font-semibold text-xs flex items-center justify-center gap-2 transition">
                         <span>${t('launchStudentDemo')}</span>
                         <i data-lucide="arrow-right" class="w-4 h-4"></i>
                       </button>
                     </div>
 
-                    <div class="bg-[#202124] text-white rounded-2xl p-5 sm:p-7 flex flex-col justify-between gap-6">
+                    <div class="bg-[#1E242B] text-white rounded-2xl p-5 sm:p-7 flex flex-col justify-between gap-6">
                       <div>
-                        <div class="inline-flex items-center gap-2 text-xs font-extrabold uppercase tracking-wider text-[#FCA5A5]">
+                        <div class="inline-flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-[#F87171]">
                           <i data-lucide="shield-check" class="w-4 h-4"></i> For Teacher &amp; Admin
                         </div>
-                        <h3 class="text-xl font-extrabold text-white mt-2">${t('adminPortalTitle')}</h3>
-                        <p class="text-sm text-[#D1D5DB] mt-2 leading-relaxed">${t('adminPortalDesc')}</p>
-                        <ul class="mt-4 space-y-2 text-xs font-medium text-[#E5E7EB]">
-                          <li class="flex items-center gap-2"><i data-lucide="check" class="w-4 h-4 text-[#E53935] shrink-0"></i> <span>${t('adminCheck1')}</span></li>
-                          <li class="flex items-center gap-2"><i data-lucide="check" class="w-4 h-4 text-[#E53935] shrink-0"></i> <span>${t('adminCheck2')}</span></li>
-                          <li class="flex items-center gap-2"><i data-lucide="check" class="w-4 h-4 text-[#E53935] shrink-0"></i> <span>${t('adminCheck4')}</span></li>
+                        <h3 class="text-xl font-bold text-white mt-2">${t('adminPortalTitle')}</h3>
+                        <p class="text-sm text-white/75 mt-2 leading-relaxed">${t('adminPortalDesc')}</p>
+                        <ul class="mt-4 space-y-2 text-xs font-medium text-white/85">
+                          <li class="flex items-center gap-2"><i data-lucide="check" class="w-4 h-4 text-[#D9232E] shrink-0"></i> <span>${t('adminCheck1')}</span></li>
+                          <li class="flex items-center gap-2"><i data-lucide="check" class="w-4 h-4 text-[#D9232E] shrink-0"></i> <span>${t('adminCheck2')}</span></li>
+                          <li class="flex items-center gap-2"><i data-lucide="check" class="w-4 h-4 text-[#D9232E] shrink-0"></i> <span>${t('adminCheck4')}</span></li>
                         </ul>
                       </div>
-                      <button type="button" onclick="openAuthView('login')" class="w-full min-h-[46px] py-3 px-5 rounded-xl bg-white hover:bg-[#FEF2F2] text-[#202124] font-bold text-xs flex items-center justify-center gap-2 transition">
+                      <button type="button" onclick="openAuthView('login')" class="w-full min-h-[46px] py-3 px-5 rounded-lg bg-white hover:bg-[#EEF2F5] text-[#1E242B] font-semibold text-xs flex items-center justify-center gap-2 transition">
                         <span>${t('launchAdminDemo')}</span>
-                        <i data-lucide="arrow-right" class="w-4 h-4 text-[#B91C1C]"></i>
+                        <i data-lucide="arrow-right" class="w-4 h-4 text-[#D9232E]"></i>
                       </button>
                     </div>
                   </div>
@@ -2016,35 +2039,35 @@
 
           <!-- F. STUDENT SUCCESS -->
           ${cfg.showSuccessSection ? `
-            <section id="student-success" class="bg-[#F5F5F5] border-b border-[#E5E7EB] py-12 sm:py-20">
+            <section id="student-success" class="bg-white border-b border-[#1E242B]/[0.08] py-14 sm:py-20 lg:py-24">
               <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-10 sm:space-y-12">
                 <div class="max-w-2xl">
-                  <p class="text-xs font-extrabold uppercase tracking-[0.18em] text-[#B91C1C]">Student Success</p>
-                  <h2 class="text-2xl sm:text-4xl font-extrabold text-[#202124] tracking-tight mt-2">
+                  <p class="text-xs font-bold uppercase tracking-[0.18em] text-[#D9232E]">Student Success</p>
+                  <h2 class="text-2xl sm:text-4xl font-extrabold text-[#1E242B] tracking-tight mt-2" style="text-wrap: balance;">
                     ${escHtml(cfg.successHeading)}
                   </h2>
                   ${cfg.successSubtitle ? `
-                    <p class="text-sm sm:text-base text-[#6B7280] mt-3 leading-relaxed">${escHtml(cfg.successSubtitle)}</p>
+                    <p class="text-sm sm:text-base text-[#1E242B]/65 mt-3 leading-relaxed">${escHtml(cfg.successSubtitle)}</p>
                   ` : ''}
                 </div>
 
                 ${cfg.showLiveStats ? `
                   <div class="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4">
-                    <div class="bg-white border border-[#E5E7EB] rounded-2xl p-4 sm:p-5">
-                      <div class="text-xs font-semibold text-[#6B7280]">Published Exam Papers</div>
-                      <div class="text-2xl sm:text-3xl font-extrabold text-[#202124] font-mono tabular-nums mt-2">${publishedPapers.length}</div>
+                    <div class="bg-[#F3F5F7] border border-[#1E242B]/[0.08] rounded-2xl p-4 sm:p-5">
+                      <div class="text-xs font-semibold text-[#1E242B]/65">Published Exam Papers</div>
+                      <div class="text-2xl sm:text-3xl font-extrabold text-[#1E242B] font-mono tabular-nums mt-2">${publishedPapers.length}</div>
                     </div>
-                    <div class="bg-white border border-[#E5E7EB] rounded-2xl p-4 sm:p-5">
-                      <div class="text-xs font-semibold text-[#6B7280]">Enrolled Students</div>
-                      <div class="text-2xl sm:text-3xl font-extrabold text-[#B91C1C] font-mono tabular-nums mt-2">${students.length}</div>
+                    <div class="bg-[#F3F5F7] border border-[#1E242B]/[0.08] rounded-2xl p-4 sm:p-5">
+                      <div class="text-xs font-semibold text-[#1E242B]/65">Enrolled Students</div>
+                      <div class="text-2xl sm:text-3xl font-extrabold text-[#D9232E] font-mono tabular-nums mt-2">${students.length}</div>
                     </div>
-                    <div class="bg-white border border-[#E5E7EB] rounded-2xl p-4 sm:p-5">
-                      <div class="text-xs font-semibold text-[#6B7280]">Graded Submissions</div>
-                      <div class="text-2xl sm:text-3xl font-extrabold text-[#202124] font-mono tabular-nums mt-2">${results.length}</div>
+                    <div class="bg-[#F3F5F7] border border-[#1E242B]/[0.08] rounded-2xl p-4 sm:p-5">
+                      <div class="text-xs font-semibold text-[#1E242B]/65">Graded Submissions</div>
+                      <div class="text-2xl sm:text-3xl font-extrabold text-[#1E242B] font-mono tabular-nums mt-2">${results.length}</div>
                     </div>
-                    <div class="bg-white border border-[#E5E7EB] rounded-2xl p-4 sm:p-5">
-                      <div class="text-xs font-semibold text-[#6B7280]">Automated MCQ Grading</div>
-                      <div class="text-2xl sm:text-3xl font-extrabold text-[#B91C1C] font-mono tabular-nums mt-2">100%</div>
+                    <div class="bg-[#F3F5F7] border border-[#1E242B]/[0.08] rounded-2xl p-4 sm:p-5">
+                      <div class="text-xs font-semibold text-[#1E242B]/65">Automated MCQ Grading</div>
+                      <div class="text-2xl sm:text-3xl font-extrabold text-[#D9232E] font-mono tabular-nums mt-2">100%</div>
                     </div>
                   </div>
                 ` : ''}
@@ -2052,10 +2075,10 @@
                 ${cfg.showMilestones && visibleMilestones.length ? `
                   <div class="grid md:grid-cols-3 gap-5 sm:gap-6">
                     ${visibleMilestones.map(m => `
-                      <div class="bg-white border border-[#E5E7EB] rounded-2xl p-5 sm:p-6">
-                        ${m.label ? `<div class="text-[11px] font-bold uppercase tracking-wider text-[#B91C1C]">${escHtml(m.label)}</div>` : ''}
-                        <h3 class="text-base font-extrabold text-[#202124] mt-2">${escHtml(m.title)}</h3>
-                        ${m.desc ? `<p class="text-xs text-[#6B7280] leading-relaxed mt-2">${escHtml(m.desc)}</p>` : ''}
+                      <div class="bg-[#F3F5F7] border border-[#1E242B]/[0.08] rounded-2xl p-5 sm:p-6">
+                        ${m.label ? `<div class="text-[11px] font-bold uppercase tracking-wider text-[#D9232E]">${escHtml(m.label)}</div>` : ''}
+                        <h3 class="text-base font-bold text-[#1E242B] mt-2">${escHtml(m.title)}</h3>
+                        ${m.desc ? `<p class="text-xs text-[#1E242B]/70 leading-relaxed mt-2">${escHtml(m.desc)}</p>` : ''}
                       </div>
                     `).join('')}
                   </div>
@@ -2064,24 +2087,24 @@
                 ${cfg.showTestimonials && visibleTestimonials.length ? `
                   <div>
                     <div class="flex items-center justify-between mb-5">
-                      <h3 class="text-lg font-extrabold text-[#202124]">Student Testimonials</h3>
+                      <h3 class="text-lg font-bold text-[#1E242B]">Student Testimonials</h3>
                     </div>
                     <div class="grid md:grid-cols-3 gap-5 sm:gap-6">
                       ${visibleTestimonials.map((tm, idx) => `
-                        <div class="bg-white border border-[#E5E7EB] rounded-2xl p-5 sm:p-6 flex flex-col justify-between space-y-5">
+                        <div class="bg-[#F3F5F7] border border-[#1E242B]/[0.08] rounded-2xl p-5 sm:p-6 flex flex-col justify-between space-y-5">
                           <div>
-                            <i data-lucide="quote" class="w-5 h-5 text-[#B91C1C] mb-3"></i>
-                            <p class="text-sm text-[#6B7280] leading-relaxed italic">
+                            <i data-lucide="quote" class="w-5 h-5 text-[#D9232E] mb-3"></i>
+                            <p class="text-sm text-[#1E242B]/75 leading-relaxed italic">
                               "${escHtml(tm.quote)}"
                             </p>
                           </div>
-                          <div class="pt-4 border-t border-[#E5E7EB] flex items-center gap-3">
-                            <div class="w-9 h-9 rounded-xl bg-[#F5F5F5] border border-[#E5E7EB] text-[#B91C1C] font-bold text-xs flex items-center justify-center shrink-0">
+                          <div class="pt-4 border-t border-[#1E242B]/[0.08] flex items-center gap-3">
+                            <div class="w-9 h-9 rounded-xl bg-white border border-[#1E242B]/[0.08] text-[#D9232E] font-bold text-xs flex items-center justify-center shrink-0">
                               ${String(idx + 1).padStart(2, '0')}
                             </div>
                             <div>
-                              <div class="text-xs font-extrabold text-[#202124]">${escHtml(tm.name)}</div>
-                              ${tm.meta ? `<div class="text-[11px] text-[#6B7280]">${escHtml(tm.meta)}</div>` : ''}
+                              <div class="text-xs font-bold text-[#1E242B]">${escHtml(tm.name)}</div>
+                              ${tm.meta ? `<div class="text-[11px] text-[#1E242B]/60">${escHtml(tm.meta)}</div>` : ''}
                             </div>
                           </div>
                         </div>
@@ -2095,23 +2118,23 @@
 
           <!-- G. CALL TO ACTION SECTION -->
           ${cfg.showCtaSection ? `
-            <section class="bg-[#B91C1C] text-white py-12 sm:py-20">
+            <section class="bg-[#1E242B] text-white py-14 sm:py-20">
               <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-col lg:flex-row lg:items-center justify-between gap-8">
                 <div class="max-w-2xl space-y-3">
-                  ${cfg.ctaEyebrow ? `<p class="text-xs font-bold uppercase tracking-[0.18em] text-[#FEE2E2]">${escHtml(cfg.ctaEyebrow)}</p>` : ''}
+                  ${cfg.ctaEyebrow ? `<p class="text-xs font-bold uppercase tracking-[0.18em] text-[#F87171]">${escHtml(cfg.ctaEyebrow)}</p>` : ''}
                   <h2 class="text-2xl sm:text-4xl font-extrabold tracking-tight text-white">
                     ${escHtml(cfg.ctaTitle)}
                   </h2>
                   ${cfg.ctaSubtitle ? `
-                    <p class="text-sm sm:text-base text-[#FEE2E2] leading-relaxed">${escHtml(cfg.ctaSubtitle)}</p>
+                    <p class="text-sm sm:text-base text-white/75 leading-relaxed">${escHtml(cfg.ctaSubtitle)}</p>
                   ` : ''}
                 </div>
                 <div class="flex flex-col sm:flex-row sm:flex-wrap items-stretch sm:items-center gap-3 shrink-0 w-full lg:w-auto">
-                  <button type="button" onclick="openEnrollmentModal()" class="w-full sm:w-auto min-h-[48px] px-6 py-3.5 rounded-xl bg-white hover:bg-[#FEF2F2] text-[#B91C1C] font-extrabold text-sm inline-flex items-center justify-center gap-2 transition">
+                  <button type="button" onclick="openEnrollmentModal()" class="w-full sm:w-auto min-h-[48px] px-7 py-3.5 rounded-lg bg-[#D9232E] hover:bg-[#E11D2A] text-white font-semibold text-sm inline-flex items-center justify-center gap-2 transition">
                     <i data-lucide="user-plus" class="w-4 h-4"></i>
                     <span>Join Our Classes</span>
                   </button>
-                  <button type="button" onclick="openAuthView('login')" class="w-full sm:w-auto min-h-[48px] px-6 py-3.5 rounded-xl bg-[#202124] hover:bg-black text-white font-bold text-sm inline-flex items-center justify-center gap-2 transition">
+                  <button type="button" onclick="openAuthView('login')" class="w-full sm:w-auto min-h-[48px] px-7 py-3.5 rounded-lg bg-white/10 hover:bg-white/15 border border-white/20 text-white font-semibold text-sm inline-flex items-center justify-center gap-2 transition">
                     <span>Access Student Portal</span>
                     <i data-lucide="arrow-right" class="w-4 h-4"></i>
                   </button>
@@ -2121,7 +2144,7 @@
           ` : ''}
 
           <!-- H. FOOTER -->
-          <footer id="landing-contact" class="bg-white border-t border-[#E5E7EB] mt-auto cp-safe-bottom">
+          <footer id="landing-contact" class="bg-[#F3F5F7] border-t border-[#1E242B]/[0.08] mt-auto cp-safe-bottom">
             <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-10 sm:py-12 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-8">
               <div class="space-y-3">
                 <div class="flex items-center gap-3">
@@ -5994,6 +6017,7 @@
           root.innerHTML = renderAuthScreen();
         } else {
           root.innerHTML = renderLandingPage();
+          hydratePortraitMattes();
         }
         syncBodyScrollLock();
         lucide.createIcons();

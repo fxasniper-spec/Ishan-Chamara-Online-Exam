@@ -12,16 +12,17 @@
   <script src="https://cdn.tailwindcss.com"></script>
   <!-- Lucide Icons CDN -->
   <script src="https://unpkg.com/lucide@latest"></script>
-  <!-- Google Fonts: Plus Jakarta Sans, JetBrains Mono & Noto Sans Sinhala -->
+  <!-- Google Fonts: Barlow Condensed, Plus Jakarta Sans, JetBrains Mono & Noto Sans Sinhala -->
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@500;600;700&family=Noto+Sans+Sinhala:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@700;800&family=JetBrains+Mono:wght@500;600;700&family=Noto+Sans+Sinhala:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&display=swap" rel="stylesheet" />
 
   <script>
     tailwind.config = {
       theme: {
         extend: {
           fontFamily: {
+            display: ['Barlow Condensed', 'Plus Jakarta Sans', 'sans-serif'],
             sans: ['Plus Jakarta Sans', 'Noto Sans Sinhala', 'sans-serif'],
             mono: ['JetBrains Mono', 'monospace'],
           },
@@ -203,8 +204,11 @@
     #app [class~="hover:bg-red-500"]:hover { background-color: #E53935 !important; }
 
     /* Landing page navigation & section scrolling */
-    #app header.sticky {
+    #app header.sticky:not(.hero-design04-header) {
       border-color: var(--cp-line);
+    }
+    #app header.hero-design04-header {
+      border-color: rgba(30, 36, 43, 0.06);
     }
     #app section { scroll-margin-top: 84px; }
 
@@ -352,8 +356,31 @@
       display: block;
       width: 100%;
       border-radius: 14px;
+      background: #FFFFFF;
       object-fit: cover;
-      object-position: center 18%;
+      object-position: center 6%;
+    }
+
+    /* Design 04 Hero Section — Soft Cool Grey (#EEF2F5 / #F3F5F7) & Crimson Red (#D9232E) */
+    #app .hero-design04-canvas {
+      background: linear-gradient(135deg, #EEF2F5 0%, #F3F5F7 54%, #EEF2F5 100%);
+    }
+    #app .hero-design04-grid {
+      background-image:
+        linear-gradient(to right, rgba(30, 36, 43, 0.065) 1px, transparent 1px),
+        linear-gradient(to bottom, rgba(30, 36, 43, 0.065) 1px, transparent 1px);
+      background-size: 56px 56px;
+      -webkit-mask-image: radial-gradient(ellipse 72% 82% at 62% 52%, #000 35%, transparent 92%);
+      mask-image: radial-gradient(ellipse 72% 82% at 62% 52%, #000 35%, transparent 92%);
+    }
+    #app .hero-design04-accent-bar {
+      background: linear-gradient(90deg, transparent 0%, rgba(217, 35, 46, 0.55) 36%, rgba(225, 29, 42, 0.62) 64%, transparent 100%);
+      filter: blur(8px);
+      pointer-events: none;
+    }
+    #app .hero-design04-portrait {
+      filter: drop-shadow(0 18px 34px rgba(30, 36, 43, 0.14));
+      transition: opacity .18s ease;
     }
   </style>
 </head>
@@ -372,7 +399,101 @@
     /* ==========================================================================
        1. I18N TRANSLATIONS (ENGLISH & SINHALA)
        ========================================================================== */
-    const TEACHER_PHOTO_SRC = "assets/teacher-ishan.jpg";
+    const TEACHER_PHOTO_SRC = "/assets/aistudio/IMG_3103_4f8b37d5.jpeg";
+    const TEACHER_PHOTO_REL_SRC = "../assets/aistudio/IMG_3103_4f8b37d5.jpeg";
+    const HERO_PORTRAIT_SRC = "/assets/aistudio/IMG_3081_7230cfbc.jpeg";
+
+    /* Remove exterior white backdrop from cutout portrait while preserving interior white shirt */
+    function applyHeroPortraitMatting(imgEl) {
+      if (!imgEl || imgEl.dataset.matted === '1') return;
+      if (window.__heroPortraitBlobUrl) {
+        imgEl.dataset.matted = '1';
+        if (imgEl.src !== window.__heroPortraitBlobUrl) imgEl.src = window.__heroPortraitBlobUrl;
+        return;
+      }
+      try {
+        const w = imgEl.naturalWidth;
+        const h = imgEl.naturalHeight;
+        if (!w || !h) return;
+        const canvas = document.createElement('canvas');
+        canvas.width = w;
+        canvas.height = h;
+        const ctx = canvas.getContext('2d', { willReadFrequently: true });
+        ctx.drawImage(imgEl, 0, 0, w, h);
+        const imgData = ctx.getImageData(0, 0, w, h);
+        const d = imgData.data;
+        const total = w * h;
+        const extMask = new Uint8Array(total);
+        const queue = new Int32Array(total);
+        let head = 0, tail = 0;
+
+        function isExteriorWhite(idx) {
+          const o = idx * 4;
+          const r = d[o], g = d[o + 1], b = d[o + 2];
+          const mx = r > g ? (r > b ? r : b) : (g > b ? g : b);
+          const mn = r < g ? (r < b ? r : b) : (g < b ? g : b);
+          return r >= 238 && g >= 238 && b >= 238 && (mx - mn) <= 18;
+        }
+
+        function seed(x, y) {
+          const idx = y * w + x;
+          if (!extMask[idx] && isExteriorWhite(idx)) {
+            extMask[idx] = 1;
+            queue[tail++] = idx;
+          }
+        }
+
+        // Seed only from top, left, and right borders so the bottom crisp white shirt stays enclosed and untouched
+        for (let x = 0; x < w; x++) seed(x, 0);
+        for (let y = 0; y < h; y++) { seed(0, y); seed(w - 1, y); }
+
+        while (head < tail) {
+          const idx = queue[head++];
+          const x = idx % w;
+          const y = (idx - x) / w;
+          if (x > 0) { const n = idx - 1; if (!extMask[n] && isExteriorWhite(n)) { extMask[n] = 1; queue[tail++] = n; } }
+          if (x < w - 1) { const n = idx + 1; if (!extMask[n] && isExteriorWhite(n)) { extMask[n] = 1; queue[tail++] = n; } }
+          if (y > 0) { const n = idx - w; if (!extMask[n] && isExteriorWhite(n)) { extMask[n] = 1; queue[tail++] = n; } }
+          if (y < h - 1) { const n = idx + w; if (!extMask[n] && isExteriorWhite(n)) { extMask[n] = 1; queue[tail++] = n; } }
+        }
+
+        for (let i = 0; i < total; i++) {
+          if (extMask[i]) {
+            d[i * 4 + 3] = 0;
+          }
+        }
+
+        // Smooth 1px anti-aliased boundary feathering around hair & blazer edges
+        for (let y = 1; y < h - 1; y++) {
+          for (let x = 1; x < w - 1; x++) {
+            const idx = y * w + x;
+            if (extMask[idx]) continue;
+            if (extMask[idx - 1] || extMask[idx + 1] || extMask[idx - w] || extMask[idx + w]) {
+              const o = idx * 4;
+              const r = d[o], g = d[o + 1], b = d[o + 2];
+              const lum = (r + g + b) / 3;
+              const mx = Math.max(r, g, b), mn = Math.min(r, g, b);
+              if (lum > 205 && (mx - mn) < 28) {
+                const factor = Math.max(0, Math.min(1, (242 - lum) / 38));
+                d[o + 3] = Math.round(d[o + 3] * factor);
+              }
+            }
+          }
+        }
+
+        ctx.putImageData(imgData, 0, 0);
+        canvas.toBlob(function (blob) {
+          if (!blob) return;
+          const url = URL.createObjectURL(blob);
+          window.__heroPortraitBlobUrl = url;
+          imgEl.dataset.matted = '1';
+          imgEl.src = url;
+        }, 'image/png');
+      } catch (err) {
+        // Keep original image gracefully if canvas read is restricted
+        imgEl.dataset.matted = '1';
+      }
+    }
 
     const TRANSLATIONS = {
       en: {
@@ -1165,13 +1286,15 @@
       if (!s) return '';
       if (/^data:image\/(png|jpe?g|webp|gif);base64,[A-Za-z0-9+/=]+$/i.test(s)) return s;
       if (/^https?:\/\//i.test(s)) return s;
-      if (/^(\.\/)?assets\/[a-zA-Z0-9._\/-]+$/.test(s) && !s.includes('..')) return s;
+      if (/^(\.\/|\/)?assets\/[a-zA-Z0-9._\/-]+$/.test(s) && !s.includes('..')) return s;
       return '';
     }
 
     function getTeacherPhotoSrc() {
       const cfg = getLandingConfig();
-      return sanitizeImageSrc(cfg.teacherPhotoUrl) || TEACHER_PHOTO_SRC;
+      const custom = sanitizeImageSrc(cfg.teacherPhotoUrl);
+      if (custom && !/teacher-ishan\.jpg$/i.test(custom)) return custom;
+      return TEACHER_PHOTO_SRC;
     }
 
     function openCourseModal(courseId) {
@@ -1528,172 +1651,129 @@
       ].filter(Boolean);
 
       return `
-        <div class="min-h-screen flex flex-col bg-white text-[#202124]">
-          <!-- TOP STICKY NAVIGATION BAR -->
-          <header class="sticky top-0 z-40 bg-white/95 backdrop-blur-md border-b border-[#E5E7EB] cp-safe-top">
-            <div class="max-w-7xl mx-auto px-3.5 sm:px-6 lg:px-8 h-16 flex items-center justify-between gap-2 sm:gap-4">
-              <button type="button" onclick="openLandingView()" class="flex items-center gap-2.5 sm:gap-3 cursor-pointer min-w-0 text-left">
-                ${getBrandEmblem(36)}
-                <span class="text-base sm:text-lg font-extrabold tracking-tight text-[#202124] truncate max-w-[140px] sm:max-w-none">${escHtml(cfg.teacherName || t('appName'))}</span>
+        <div class="min-h-screen flex flex-col bg-[#EEF2F5] text-[#1E242B]">
+          <!-- TOP NAVIGATION BAR (Design 04: Soft Cool Grey & Crimson Red Accent) -->
+          <header class="hero-design04-header sticky top-0 z-40 bg-[#EEF2F5]/92 backdrop-blur-md border-b border-[#1E242B]/[0.06] cp-safe-top">
+            <div class="max-w-[1380px] mx-auto px-4 sm:px-8 lg:px-14 h-16 sm:h-[72px] flex items-center justify-between gap-4">
+              <!-- Mobile Brand Wordmark -->
+              <button type="button" onclick="openLandingView()" class="md:hidden font-display font-extrabold text-xl tracking-wide uppercase text-[#1E242B] whitespace-nowrap shrink-0 text-left">
+                ISHAM CHAMARA
               </button>
 
-              <nav class="hidden lg:flex items-center gap-7 text-sm font-semibold text-[#6B7280]">
-                ${navLinks.map(n => `
-                  <button type="button" onclick="scrollToSection('${n.id}')" class="whitespace-nowrap hover:text-[#B91C1C] transition">${n.label}</button>
-                `).join('')}
-              </nav>
-
-              <div class="flex items-center gap-1.5 sm:gap-2.5 shrink-0">
-                <div class="flex items-center bg-[#F5F5F5] rounded-xl p-1 border border-[#E5E7EB]">
-                  <button type="button" onclick="setLanguage('en')" class="min-h-[36px] px-2 sm:px-2.5 py-1 rounded-lg text-xs font-bold transition ${state.lang === 'en' ? 'bg-white text-[#B91C1C] shadow-sm' : 'text-[#6B7280] hover:text-[#202124]'}">
-                    EN
+              <!-- Desktop Center-Left Spacer + Primary Navigation -->
+              <div class="hidden md:flex items-center flex-1">
+                <div class="w-[24%] lg:w-[30%] shrink-0" aria-hidden="true"></div>
+                <nav aria-label="Primary Navigation" class="flex items-center gap-7 lg:gap-10 text-[15px] font-medium text-[#1E242B]">
+                  <button type="button" onclick="openLandingView()" class="relative py-1.5 text-[#1E242B] hover:text-[#D9232E] transition whitespace-nowrap shrink-0">
+                    Home
+                    <span class="absolute left-0 right-0 bottom-0.5 h-[1.5px] bg-[#1E242B]/55"></span>
                   </button>
-                  <button type="button" onclick="setLanguage('si')" class="min-h-[36px] px-2 sm:px-2.5 py-1 rounded-lg text-xs font-bold transition ${state.lang === 'si' ? 'bg-white text-[#B91C1C] shadow-sm' : 'text-[#6B7280] hover:text-[#202124]'}">
-                    සිං
+                  <button type="button" onclick="scrollToSection('landing-courses')" class="py-1.5 text-[#1E242B]/85 hover:text-[#D9232E] transition whitespace-nowrap shrink-0">
+                    Courses
                   </button>
-                </div>
+                  <button type="button" onclick="scrollToSection('about-teacher')" class="py-1.5 text-[#1E242B]/85 hover:text-[#D9232E] transition whitespace-nowrap shrink-0">
+                    About
+                  </button>
+                  <button type="button" onclick="scrollToSection('landing-contact')" class="py-1.5 text-[#1E242B]/85 hover:text-[#D9232E] transition whitespace-nowrap shrink-0">
+                    Contact
+                  </button>
+                </nav>
+              </div>
 
-                <button type="button" onclick="openAuthView('login')" class="hidden sm:inline-flex items-center gap-1.5 min-h-[40px] px-4 py-2 rounded-xl bg-[#B91C1C] hover:bg-[#E53935] text-white text-xs font-bold whitespace-nowrap transition">
-                  <span>${t('studentLoginBtn')}</span>
-                  <i data-lucide="arrow-right" class="w-3.5 h-3.5"></i>
+              <!-- Top-Right Auth Actions -->
+              <div class="hidden md:flex items-center gap-5 shrink-0">
+                <button type="button" onclick="openAuthView('login')" class="min-h-[40px] px-2 py-1.5 text-[15px] font-medium text-[#1E242B] hover:text-[#D9232E] transition whitespace-nowrap shrink-0">
+                  Login
                 </button>
-
-                <button type="button" onclick="state.mobileLandingMenuOpen = !state.mobileLandingMenuOpen; render();" class="lg:hidden min-w-[44px] min-h-[44px] flex items-center justify-center rounded-xl text-[#202124] hover:bg-[#F5F5F5]" aria-label="Toggle menu" aria-expanded="${state.mobileLandingMenuOpen ? 'true' : 'false'}">
-                  <i data-lucide="${state.mobileLandingMenuOpen ? 'x' : 'menu'}" class="w-5 h-5"></i>
+                <button type="button" onclick="openEnrollmentModal()" class="min-h-[40px] px-5 py-2 rounded-md border border-[#D9232E]/55 bg-transparent hover:bg-[#D9232E]/[0.06] hover:border-[#D9232E] text-[15px] font-medium text-[#1E242B] hover:text-[#D9232E] transition whitespace-nowrap shrink-0">
+                  Register
                 </button>
               </div>
+
+              <!-- Mobile Menu Trigger -->
+              <button type="button" onclick="state.mobileLandingMenuOpen = !state.mobileLandingMenuOpen; render();" class="md:hidden min-w-[44px] min-h-[44px] flex items-center justify-center rounded-lg text-[#1E242B] hover:bg-[#1E242B]/[0.06]" aria-label="Toggle menu" aria-expanded="${state.mobileLandingMenuOpen ? 'true' : 'false'}">
+                <i data-lucide="${state.mobileLandingMenuOpen ? 'x' : 'menu'}" class="w-5 h-5"></i>
+              </button>
             </div>
 
             ${state.mobileLandingMenuOpen ? `
-              <div class="lg:hidden bg-white border-t border-[#E5E7EB] px-4 py-4 space-y-3 shadow-lg max-h-[calc(100dvh-4.5rem)] overflow-y-auto">
-                ${navLinks.length ? `
-                  <div class="grid grid-cols-2 gap-2 text-sm font-semibold text-[#202124]">
-                    ${navLinks.map(n => `
-                      <button type="button" onclick="scrollToSection('${n.id}')" class="min-h-[44px] px-3 py-2.5 rounded-xl bg-[#F5F5F5] hover:bg-[#FEF2F2] hover:text-[#B91C1C] text-left flex items-center transition">${n.label}</button>
-                    `).join('')}
-                  </div>
-                ` : ''}
-                <button type="button" onclick="openAuthView('login')" class="w-full min-h-[44px] py-2.5 px-4 rounded-xl bg-[#B91C1C] hover:bg-[#E53935] text-white text-xs font-bold flex items-center justify-center gap-1.5">
-                  <span>${t('studentLoginBtn')}</span>
-                  <i data-lucide="arrow-right" class="w-3.5 h-3.5"></i>
-                </button>
+              <div class="md:hidden bg-[#F3F5F7] border-t border-[#1E242B]/10 px-4 py-4 space-y-3 shadow-lg max-h-[calc(100dvh-4.5rem)] overflow-y-auto">
+                <div class="grid grid-cols-2 gap-2 text-sm font-semibold text-[#1E242B]">
+                  <button type="button" onclick="openLandingView()" class="min-h-[44px] px-3.5 py-2.5 rounded-lg bg-white border border-[#1E242B]/10 hover:border-[#D9232E] hover:text-[#D9232E] text-left flex items-center transition">Home</button>
+                  <button type="button" onclick="scrollToSection('landing-courses')" class="min-h-[44px] px-3.5 py-2.5 rounded-lg bg-white border border-[#1E242B]/10 hover:border-[#D9232E] hover:text-[#D9232E] text-left flex items-center transition">Courses</button>
+                  <button type="button" onclick="scrollToSection('about-teacher')" class="min-h-[44px] px-3.5 py-2.5 rounded-lg bg-white border border-[#1E242B]/10 hover:border-[#D9232E] hover:text-[#D9232E] text-left flex items-center transition">About</button>
+                  <button type="button" onclick="scrollToSection('landing-contact')" class="min-h-[44px] px-3.5 py-2.5 rounded-lg bg-white border border-[#1E242B]/10 hover:border-[#D9232E] hover:text-[#D9232E] text-left flex items-center transition">Contact</button>
+                </div>
+                <div class="grid grid-cols-2 gap-2.5 pt-1">
+                  <button type="button" onclick="openAuthView('login')" class="min-h-[44px] py-2.5 px-4 rounded-lg bg-[#D9232E] hover:bg-[#E11D2A] text-white text-sm font-semibold flex items-center justify-center transition">
+                    Login
+                  </button>
+                  <button type="button" onclick="openEnrollmentModal()" class="min-h-[44px] py-2.5 px-4 rounded-lg border border-[#D9232E]/65 bg-white text-[#1E242B] hover:text-[#D9232E] text-sm font-semibold flex items-center justify-center transition">
+                    Register
+                  </button>
+                </div>
               </div>
             ` : ''}
           </header>
 
-          <!-- A. HERO SECTION -->
-          <section class="bg-white border-b border-[#E5E7EB] py-10 sm:py-16 lg:py-20">
-            <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 grid lg:grid-cols-12 gap-8 sm:gap-10 lg:gap-12 items-center">
-              <div class="${hasHeroMedia ? 'lg:col-span-6' : 'lg:col-span-10'} space-y-5 sm:space-y-6">
-                ${cfg.heroEyebrow ? `
-                  <p class="text-[11px] sm:text-xs font-extrabold uppercase tracking-[0.16em] sm:tracking-[0.18em] text-[#B91C1C]">
-                    ${isSi && cfg.heroEyebrow === DEFAULT_LANDING_CONFIG.heroEyebrow ? '2027 සහ 2028 උසස් පෙළ ගිණුම්කරණය' : escHtml(cfg.heroEyebrow)}
+          <!-- A. HERO SECTION (Design 04 — 16:9 Widescreen Desktop Composition) -->
+          <section class="hero-design04-canvas relative overflow-hidden border-b border-[#1E242B]/[0.08]">
+            <!-- Subtle Geometric & Architectural Background Elements -->
+            <div class="hidden lg:block absolute top-16 left-[5.5%] w-40 h-40 rounded-2xl bg-white/40 pointer-events-none" aria-hidden="true"></div>
+            <div class="hidden sm:block absolute -bottom-16 -left-12 w-56 h-56 rounded-full bg-white/45 pointer-events-none" aria-hidden="true"></div>
+
+            <!-- Right-Side Architectural Grid & Soft Cool Slate Geometric Backdrop -->
+            <div class="hidden sm:block absolute inset-y-0 right-0 w-full lg:w-[56%] hero-design04-grid pointer-events-none" aria-hidden="true"></div>
+            <div class="hidden lg:block absolute top-[12%] right-[13%] w-[26%] h-[74%] rounded-tl-[48px] bg-[#DCE4EC]/55 pointer-events-none" aria-hidden="true"></div>
+
+            <!-- Softly Blurred Crimson Red Accent Bars -->
+            <div class="hidden sm:block absolute top-[32%] right-[3%] w-44 h-5 rounded-full hero-design04-accent-bar" aria-hidden="true"></div>
+            <div class="hidden sm:block absolute bottom-[22%] left-[44%] w-64 h-6 rounded-full hero-design04-accent-bar" aria-hidden="true"></div>
+
+            <!-- Two-Column Hero Container -->
+            <div class="relative z-10 max-w-[1380px] mx-auto px-4 sm:px-8 lg:px-14 pt-8 sm:pt-12 lg:pt-6 lg:min-h-[calc(100dvh-72px)] lg:max-h-[820px] grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-4 items-end">
+              <!-- Left Side: Brand Name, Course Info, Headline, Subtitle & CTAs -->
+              <div class="lg:col-span-7 self-center pb-2 sm:pb-6 lg:pb-14 space-y-5 sm:space-y-6">
+                <div>
+                  <h1 class="font-display text-[46px] sm:text-[64px] lg:text-[76px] xl:text-[84px] font-extrabold uppercase tracking-[-0.015em] leading-[0.94] text-[#1E242B]">
+                    ISHAM CHAMARA
+                  </h1>
+                  <p class="mt-2 sm:mt-2.5 flex flex-wrap items-baseline gap-x-2.5 gap-y-1">
+                    <span class="text-[22px] sm:text-[32px] lg:text-[38px] font-light uppercase tracking-[0.04em] leading-none text-[#1E242B]">ACCOUNTING</span>
+                    <span class="text-[18px] sm:text-[24px] font-extralight text-[#1E242B]/30 select-none" aria-hidden="true">|</span>
+                    <span class="text-[13px] sm:text-[16px] lg:text-[18px] font-semibold uppercase tracking-[0.08em] text-[#D9232E]">ONLINE CLASSES</span>
                   </p>
-                ` : ''}
+                </div>
 
-                <h1 class="text-[30px] sm:text-5xl lg:text-[54px] font-extrabold tracking-tight text-[#202124] leading-[1.12] sm:leading-[1.08]">
-                  ${isSi && cfg.heroTitlePrefix === DEFAULT_LANDING_CONFIG.heroTitlePrefix && cfg.heroTitleHighlight === DEFAULT_LANDING_CONFIG.heroTitleHighlight
-                    ? 'ගිණුම්කරණය ජයගන්න. <span class="text-[#B91C1C]">ඔබේ අනාගතය ගොඩනගන්න.</span>'
-                    : `${escHtml(cfg.heroTitlePrefix)} <span class="text-[#B91C1C]">${escHtml(cfg.heroTitleHighlight)}</span>`}
-                </h1>
+                <div class="space-y-2 pt-1 max-w-xl">
+                  <p class="text-[20px] sm:text-[24px] lg:text-[26px] font-medium text-[#1E242B] leading-[1.3] tracking-[-0.01em]" style="text-wrap: balance;">
+                    Master Accounting with Expert Guidance
+                  </p>
+                  <p class="text-[16px] sm:text-[18px] lg:text-[20px] font-normal text-[#1E242B]/80 leading-[1.5]">
+                    Simplified lessons for your success
+                  </p>
+                </div>
 
-                <p class="text-sm sm:text-lg text-[#6B7280] leading-relaxed max-w-xl">
-                  ${isSi && cfg.heroSubtitle === DEFAULT_LANDING_CONFIG.heroSubtitle
-                    ? 'Ishan Chamara ගුරුතුමාගේ ක්‍රමවත් න්‍යාය පාඩම්, කාල සීමිත මාර්ගගත MCQ විභාග සහ PDF ප්‍රශ්න පත්‍ර පුහුණුව සමඟ උසස් පෙළ ගිණුම්කරණය විශ්වාසයෙන් යුතුව ප්‍රගුණ කරන්න.'
-                    : escHtml(cfg.heroSubtitle)}
-                </p>
-
-                <div class="flex flex-col sm:flex-row sm:flex-wrap items-stretch sm:items-center gap-3 pt-1">
-                  ${cfg.showCoursesSection && visibleCourses.length ? `
-                    <button type="button" onclick="scrollToSection('landing-courses')" class="w-full sm:w-auto min-h-[48px] px-6 py-3.5 rounded-xl bg-[#B91C1C] hover:bg-[#E53935] text-white font-bold text-sm inline-flex items-center justify-center gap-2 transition">
-                      <span>${isSi ? 'පාඨමාලා බලන්න' : 'Explore Courses'}</span>
-                      <i data-lucide="arrow-down-right" class="w-4 h-4"></i>
-                    </button>
-                  ` : ''}
-                  <button type="button" onclick="openAuthView('login')" class="w-full sm:w-auto min-h-[48px] px-6 py-3.5 rounded-xl bg-white hover:bg-[#F5F5F5] text-[#202124] border border-[#E5E7EB] hover:border-[#202124] font-bold text-sm inline-flex items-center justify-center gap-2 transition">
-                    <i data-lucide="log-in" class="w-4 h-4 text-[#B91C1C]"></i>
-                    <span>${t('studentLoginBtn')}</span>
+                <div class="flex flex-col sm:flex-row items-stretch sm:items-center gap-4 sm:gap-7 pt-2">
+                  <button type="button" onclick="openEnrollmentModal()" class="w-full sm:w-auto min-h-[48px] px-8 py-3 rounded-lg bg-[#D9232E] hover:bg-[#E11D2A] text-white font-semibold text-sm sm:text-[15px] inline-flex items-center justify-center shadow-[0_10px_24px_rgba(217,35,46,0.22)] transition whitespace-nowrap shrink-0">
+                    Enroll Now
+                  </button>
+                  <button type="button" onclick="scrollToSection('about-teacher')" class="min-h-[44px] px-2 py-2 text-[#1E242B] hover:text-[#D9232E] font-medium text-sm sm:text-[15px] underline underline-offset-4 decoration-[#1E242B]/65 hover:decoration-[#D9232E] inline-flex items-center justify-center sm:justify-start transition whitespace-nowrap shrink-0">
+                    Learn More
                   </button>
                 </div>
-
-                ${cfg.showHeroStats ? `
-                  <div class="pt-5 sm:pt-6 mt-2 border-t border-[#E5E7EB] grid grid-cols-3 gap-2 sm:gap-4 max-w-lg">
-                    <div>
-                      <div class="text-xl sm:text-2xl font-extrabold text-[#202124] tabular-nums">${publishedPapers.length}</div>
-                      <div class="text-[11px] sm:text-xs font-medium text-[#6B7280] mt-0.5">${isSi ? 'ප්‍රශ්න පත්‍ර' : 'Exam Papers'}</div>
-                    </div>
-                    <div class="border-l border-[#E5E7EB] pl-2.5 sm:pl-4">
-                      <div class="text-xl sm:text-2xl font-extrabold text-[#B91C1C] tabular-nums">${students.length}</div>
-                      <div class="text-[11px] sm:text-xs font-medium text-[#6B7280] mt-0.5">${isSi ? 'ලියාපදිංචි සිසුන්' : 'Enrolled Students'}</div>
-                    </div>
-                    <div class="border-l border-[#E5E7EB] pl-2.5 sm:pl-4">
-                      <div class="text-xl sm:text-2xl font-extrabold text-[#202124] tabular-nums">${results.length}</div>
-                      <div class="text-[11px] sm:text-xs font-medium text-[#6B7280] mt-0.5">${isSi ? 'ඇගයූ පිළිතුරු' : 'Graded Attempts'}</div>
-                    </div>
-                  </div>
-                ` : ''}
               </div>
 
-              ${hasHeroMedia ? `
-                <div class="lg:col-span-6">
-                  <div class="grid ${hasHeroPhoto && cfg.showHeroSideCards ? 'sm:grid-cols-12' : (!hasHeroPhoto && cfg.showHeroSideCards ? 'sm:grid-cols-2' : '')} gap-4 items-end">
-                    ${hasHeroPhoto ? `
-                      <div class="${cfg.showHeroSideCards ? 'sm:col-span-7' : 'max-w-md mx-auto w-full'}">
-                        <div class="teacher-portrait-frame">
-                          <img src="${escHtml(teacherPhotoSrc)}" alt="${escHtml(cfg.teacherName || 'Ishan Chamara')} — Accountancy Teacher" class="h-[280px] sm:h-[400px]" onerror="if(this.src.indexOf('${TEACHER_PHOTO_SRC}')===-1){this.src='${TEACHER_PHOTO_SRC}';}else{this.style.display='none'; this.nextElementSibling.classList.remove('hidden');}" />
-                          <div class="hidden h-[280px] sm:h-[400px] rounded-[14px] bg-[#F5F5F5] flex flex-col items-center justify-center text-center p-6">
-                            <div class="w-16 h-16 rounded-2xl bg-[#B91C1C] text-white font-extrabold text-xl flex items-center justify-center mb-3">IC</div>
-                            <div class="font-extrabold text-[#202124]">${escHtml(cfg.teacherName || 'Ishan Chamara')}</div>
-                            <div class="text-xs text-[#6B7280] mt-1">Accountancy Educator</div>
-                          </div>
-                          <div class="mt-3 px-2 pb-1 flex flex-wrap items-center justify-between gap-2">
-                            <div>
-                              <div class="text-sm font-extrabold text-[#202124]">${escHtml(cfg.teacherName || 'Ishan Chamara')}</div>
-                              ${cfg.heroTeacherSubtext ? `<div class="text-xs text-[#6B7280]">${escHtml(cfg.heroTeacherSubtext)}</div>` : ''}
-                            </div>
-                            ${cfg.heroTeacherBadge ? `<span class="px-2.5 py-1 rounded-lg bg-[#FEF2F2] text-[#B91C1C] text-[11px] font-bold shrink-0">${escHtml(cfg.heroTeacherBadge)}</span>` : ''}
-                          </div>
-                        </div>
-                      </div>
-                    ` : ''}
-
-                    ${cfg.showHeroSideCards ? `
-                      <div class="${hasHeroPhoto ? 'sm:col-span-5' : 'sm:col-span-2 grid sm:grid-cols-2'} space-y-4 ${!hasHeroPhoto ? 'sm:space-y-0 gap-4' : ''}">
-                        <div class="bg-[#F5F5F5] border border-[#E5E7EB] rounded-2xl p-4 space-y-3">
-                          <div class="flex items-center justify-between">
-                            <span class="text-[11px] font-bold uppercase tracking-wider text-[#B91C1C]">Accounting Ledger</span>
-                            <i data-lucide="scale" class="w-4 h-4 text-[#B91C1C]"></i>
-                          </div>
-                          <div class="bg-white border border-[#E5E7EB] rounded-xl p-3 space-y-2 text-xs">
-                            <div class="flex justify-between font-bold text-[#202124] border-b border-[#E5E7EB] pb-1.5">
-                              <span>Dr / Cr Balance</span>
-                              <span class="text-[#B91C1C] font-mono">BALANCED</span>
-                            </div>
-                            <div class="flex justify-between text-[#6B7280] font-mono tabular-nums">
-                              <span>Assets</span>
-                              <span class="text-[#202124] font-semibold">Equity + Liabilities</span>
-                            </div>
-                          </div>
-                        </div>
-
-                        <div class="bg-white border border-[#E5E7EB] rounded-2xl p-4 space-y-3 shadow-sm">
-                          <div class="flex items-center justify-between">
-                            <span class="text-[11px] font-bold uppercase tracking-wider text-[#202124]">Online Exam Portal</span>
-                            <span class="font-mono text-[11px] font-bold text-[#B91C1C]">MCQ + PDF</span>
-                          </div>
-                          <p class="text-xs text-[#6B7280] leading-relaxed">
-                            Timed assessments, automatic grading, and batch progress insights built for 200+ concurrent students.
-                          </p>
-                          <button type="button" onclick="openAuthView('login')" class="w-full min-h-[44px] py-2.5 px-3 rounded-xl bg-[#202124] hover:bg-[#B91C1C] text-white text-xs font-bold flex items-center justify-center gap-1.5 transition">
-                            <span>Open Student Portal</span>
-                            <i data-lucide="arrow-right" class="w-3.5 h-3.5"></i>
-                          </button>
-                        </div>
-                      </div>
-                    ` : ''}
-                  </div>
-                </div>
-              ` : ''}
+              <!-- Right Side: Educator Original Reference Photograph -->
+              <div class="lg:col-span-5 relative flex items-end justify-center lg:justify-end self-end">
+                <img
+                  src="${HERO_PORTRAIT_SRC}"
+                  alt="Isham Chamara — Accounting Educator"
+                  onload="applyHeroPortraitMatting(this)"
+                  onerror="if(!this.dataset.fb){this.dataset.fb='1';this.src='../assets/aistudio/IMG_3081_7230cfbc.jpeg';}else if(this.dataset.fb==='1'){this.dataset.fb='2';this.src=TEACHER_PHOTO_SRC;}else{this.style.display='none';}"
+                  class="hero-design04-portrait relative z-10 w-auto max-w-full h-[380px] sm:h-[490px] lg:h-[min(calc(100dvh-96px),680px)] object-contain object-bottom block select-none"
+                />
+              </div>
             </div>
           </section>
 
@@ -1705,7 +1785,7 @@
                   <div class="lg:col-span-4 space-y-4">
                     ${cfg.showAboutPhoto !== false ? `
                       <div class="teacher-portrait-frame max-w-sm mx-auto lg:mx-0">
-                        <img src="${escHtml(teacherPhotoSrc)}" alt="${escHtml(cfg.teacherName)} — Accountancy Teacher Portrait" class="h-[280px] sm:h-[340px]" loading="lazy" onerror="if(this.src.indexOf('${TEACHER_PHOTO_SRC}')===-1){this.src='${TEACHER_PHOTO_SRC}';}" />
+                        <img src="${escHtml(teacherPhotoSrc)}" alt="${escHtml(cfg.teacherName)} — Accountancy Teacher Portrait" class="h-[320px] sm:h-[390px]" loading="lazy" onerror="if(!this.dataset.fb){this.dataset.fb='1';this.src='${TEACHER_PHOTO_SRC}';}else if(this.dataset.fb==='1'){this.dataset.fb='2';this.src='${TEACHER_PHOTO_REL_SRC}';}" />
                       </div>
                     ` : ''}
                     ${cfg.showTeacherPhone && phoneDisplay ? `
@@ -2041,7 +2121,7 @@
           ` : ''}
 
           <!-- H. FOOTER -->
-          <footer class="bg-white border-t border-[#E5E7EB] mt-auto cp-safe-bottom">
+          <footer id="landing-contact" class="bg-white border-t border-[#E5E7EB] mt-auto cp-safe-bottom">
             <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-10 sm:py-12 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-8">
               <div class="space-y-3">
                 <div class="flex items-center gap-3">

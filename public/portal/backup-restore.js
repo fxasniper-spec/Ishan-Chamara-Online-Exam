@@ -77,11 +77,11 @@
       o.id = 'bk-overlay';
       o.setAttribute('style', 'position:fixed;inset:0;z-index:99999;background:rgba(15,23,42,.65);display:flex;align-items:center;justify-content:center;padding:16px;');
       o.innerHTML =
-        '<div style="background:#fff;border-radius:16px;max-width:460px;width:100%;max-height:85vh;display:flex;flex-direction:column;box-shadow:0 20px 50px rgba(0,0,0,.35)">' +
+        '<div style="background:#fff;border-radius:16px;max-width:460px;width:100%;max-height:85dvh;display:flex;flex-direction:column;box-shadow:0 20px 50px rgba(0,0,0,.35)">' +
         '<div style="padding:16px 18px;border-bottom:1px solid #e2e8f0;font-weight:800;color:#0f172a">' + esc(title) + '</div>' +
         '<div style="padding:14px 18px"><div style="height:8px;background:#e2e8f0;border-radius:8px;overflow:hidden"><div id="bk-bar" style="height:100%;width:0;background:#dc2626;transition:width .2s"></div></div></div>' +
         '<div id="bk-log" style="padding:0 18px 14px;overflow:auto;font-size:13px;line-height:1.5;color:#334155;flex:1"></div>' +
-        '<div id="bk-actions" style="padding:12px 18px;border-top:1px solid #e2e8f0;display:flex;gap:8px;justify-content:flex-end"></div></div>';
+        '<div id="bk-actions" style="padding:12px 18px;border-top:1px solid #e2e8f0;display:flex;flex-wrap:wrap;gap:8px;justify-content:flex-end"></div></div>';
       document.body.appendChild(o);
     },
     line: function (txt, kind) {
@@ -96,7 +96,7 @@
       list.forEach(function (x) {
         var b = document.createElement('button');
         b.textContent = x.label;
-        b.setAttribute('style', 'padding:8px 14px;border-radius:10px;font-weight:700;font-size:13px;border:0;cursor:pointer;' + (x.primary ? 'background:#dc2626;color:#fff' : 'background:#e2e8f0;color:#0f172a'));
+        b.setAttribute('style', 'min-height:44px;padding:10px 16px;border-radius:10px;font-weight:700;font-size:13px;border:0;cursor:pointer;' + (x.primary ? 'background:#dc2626;color:#fff' : 'background:#e2e8f0;color:#0f172a'));
         b.onclick = x.fn; a.appendChild(b);
       });
     },
@@ -253,10 +253,10 @@
   function refreshLast() { var e = $('bk-last'); if (e) e.textContent = lastText(); }
 
   function cardHtml() {
-    var b = 'w-full text-left px-4 py-3 rounded-xl text-sm font-bold transition ';
-    return '<div id="bk-card" class="bg-white rounded-2xl border border-slate-200 p-5 space-y-3">' +
+    var b = 'w-full min-h-[44px] text-left px-4 py-3 rounded-xl text-sm font-bold transition ';
+    return '<div id="bk-card" class="bg-white rounded-2xl border border-slate-200 p-4 sm:p-5 space-y-3">' +
       '<h2 class="text-lg font-extrabold text-slate-900">' + esc(L('title')) + '</h2>' +
-      '<p class="text-sm text-slate-500">' + esc(L('intro')) + '</p>' +
+      '<p class="text-xs sm:text-sm text-slate-500">' + esc(L('intro')) + '</p>' +
       '<p id="bk-last" class="text-xs text-slate-400">' + esc(lastText()) + '</p>' +
       '<button id="bk-b1" class="' + b + 'bg-red-600 text-white hover:bg-red-700">⬇ ' + esc(L('btn_full')) + '</button>' +
       '<button id="bk-b2" class="' + b + 'bg-slate-100 text-slate-800 hover:bg-slate-200">⬇ ' + esc(L('btn_schema')) + '</button>' +

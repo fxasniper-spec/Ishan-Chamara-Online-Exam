@@ -9,7 +9,7 @@ export default function App() {
   const portalSrc = `./portal/index.html?${params.toString()}`;
 
   return (
-    <main className="w-screen h-screen overflow-hidden bg-white">
+    <main className="w-full h-screen h-[100dvh] overflow-hidden bg-white">
       <iframe
         title="Ishan Chamara Academic & Exam Portal"
         src={portalSrc}

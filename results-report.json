@@ -1,0 +1,368 @@
+{
+  "generatedAt": "2026-12-03T16:22:15.542Z",
+  "environment": "local-simulator",
+  "disclaimer": "Executed against local Node.js Supabase Free Plan simulator (modeling 20-worker DB pooler, Nano latency, RLS checks, and 1.5MB PDF egress). Staging Supabase project run pending user staging credentials.",
+  "levels": [
+    {
+      "concurrentStudents": 50,
+      "durationSec": 2.74,
+      "overall": {
+        "avgResponseMs": 125.5,
+        "p95ResponseMs": 579.63,
+        "errorRatePct": 0,
+        "failedRequests": 0,
+        "submissionSuccessRatePct": 100,
+        "avgDbResponseMs": 20.31,
+        "p95DbResponseMs": 52.6,
+        "maxDbQueueDepth": 80,
+        "memoryRssMB": 239.4,
+        "dbEgressMB": 0.672,
+        "storageEgressMB": 75,
+        "duplicateSubmissionsBlocked": 5,
+        "rlsDeniedKeyReadsCount": 5
+      },
+      "scenarios": {
+        "1_login": {
+          "requests": 50,
+          "failed": 0,
+          "errorRatePct": 0,
+          "avgMs": 119.7,
+          "p95Ms": 138.97
+        },
+        "2_exam_load": {
+          "requests": 50,
+          "failed": 0,
+          "errorRatePct": 0,
+          "avgMs": 126.47,
+          "p95Ms": 153.26
+        },
+        "3_question_load": {
+          "requests": 50,
+          "failed": 0,
+          "errorRatePct": 0,
+          "avgMs": 52.07,
+          "p95Ms": 72.71
+        },
+        "4_answer_save_batch": {
+          "requests": 50,
+          "failed": 0,
+          "errorRatePct": 0,
+          "avgMs": 81.3,
+          "p95Ms": 99.97
+        },
+        "5_pdf_load": {
+          "requests": 50,
+          "failed": 0,
+          "errorRatePct": 0,
+          "avgMs": 484.26,
+          "p95Ms": 617.73
+        },
+        "6_exam_submit": {
+          "requests": 50,
+          "failed": 0,
+          "errorRatePct": 0,
+          "avgMs": 9.38,
+          "p95Ms": 11.11
+        },
+        "7_result_review": {
+          "requests": 50,
+          "failed": 0,
+          "errorRatePct": 0,
+          "avgMs": 5.33,
+          "p95Ms": 6.96
+        }
+      }
+    },
+    {
+      "concurrentStudents": 100,
+      "durationSec": 2.92,
+      "overall": {
+        "avgResponseMs": 127.53,
+        "p95ResponseMs": 503.39,
+        "errorRatePct": 0,
+        "failedRequests": 0,
+        "submissionSuccessRatePct": 100,
+        "avgDbResponseMs": 40.06,
+        "p95DbResponseMs": 95.9,
+        "maxDbQueueDepth": 180,
+        "memoryRssMB": 239.4,
+        "dbEgressMB": 1.344,
+        "storageEgressMB": 150,
+        "duplicateSubmissionsBlocked": 10,
+        "rlsDeniedKeyReadsCount": 5
+      },
+      "scenarios": {
+        "1_login": {
+          "requests": 100,
+          "failed": 0,
+          "errorRatePct": 0,
+          "avgMs": 78.3,
+          "p95Ms": 94.02
+        },
+        "2_exam_load": {
+          "requests": 100,
+          "failed": 0,
+          "errorRatePct": 0,
+          "avgMs": 147.4,
+          "p95Ms": 182.32
+        },
+        "3_question_load": {
+          "requests": 100,
+          "failed": 0,
+          "errorRatePct": 0,
+          "avgMs": 89.98,
+          "p95Ms": 125.9
+        },
+        "4_answer_save_batch": {
+          "requests": 100,
+          "failed": 0,
+          "errorRatePct": 0,
+          "avgMs": 138.66,
+          "p95Ms": 185.68
+        },
+        "5_pdf_load": {
+          "requests": 100,
+          "failed": 0,
+          "errorRatePct": 0,
+          "avgMs": 423.61,
+          "p95Ms": 616.52
+        },
+        "6_exam_submit": {
+          "requests": 100,
+          "failed": 0,
+          "errorRatePct": 0,
+          "avgMs": 9.34,
+          "p95Ms": 11.49
+        },
+        "7_result_review": {
+          "requests": 100,
+          "failed": 0,
+          "errorRatePct": 0,
+          "avgMs": 5.41,
+          "p95Ms": 7.06
+        }
+      }
+    },
+    {
+      "concurrentStudents": 200,
+      "durationSec": 4.49,
+      "overall": {
+        "avgResponseMs": 273.85,
+        "p95ResponseMs": 1314.43,
+        "errorRatePct": 0,
+        "failedRequests": 0,
+        "submissionSuccessRatePct": 100,
+        "avgDbResponseMs": 76.83,
+        "p95DbResponseMs": 198,
+        "maxDbQueueDepth": 380,
+        "memoryRssMB": 333.4,
+        "dbEgressMB": 2.687,
+        "storageEgressMB": 300,
+        "duplicateSubmissionsBlocked": 20,
+        "rlsDeniedKeyReadsCount": 5
+      },
+      "scenarios": {
+        "1_login": {
+          "requests": 200,
+          "failed": 0,
+          "errorRatePct": 0,
+          "avgMs": 102.16,
+          "p95Ms": 122.71
+        },
+        "2_exam_load": {
+          "requests": 200,
+          "failed": 0,
+          "errorRatePct": 0,
+          "avgMs": 293.83,
+          "p95Ms": 354.97
+        },
+        "3_question_load": {
+          "requests": 200,
+          "failed": 0,
+          "errorRatePct": 0,
+          "avgMs": 144.19,
+          "p95Ms": 201.73
+        },
+        "4_answer_save_batch": {
+          "requests": 200,
+          "failed": 0,
+          "errorRatePct": 0,
+          "avgMs": 286.56,
+          "p95Ms": 364.95
+        },
+        "5_pdf_load": {
+          "requests": 200,
+          "failed": 0,
+          "errorRatePct": 0,
+          "avgMs": 1072.66,
+          "p95Ms": 1472
+        },
+        "6_exam_submit": {
+          "requests": 200,
+          "failed": 0,
+          "errorRatePct": 0,
+          "avgMs": 10.83,
+          "p95Ms": 16.13
+        },
+        "7_result_review": {
+          "requests": 200,
+          "failed": 0,
+          "errorRatePct": 0,
+          "avgMs": 6.73,
+          "p95Ms": 11.33
+        }
+      }
+    },
+    {
+      "concurrentStudents": 300,
+      "durationSec": 4.93,
+      "overall": {
+        "avgResponseMs": 294.13,
+        "p95ResponseMs": 1146.31,
+        "errorRatePct": 0,
+        "failedRequests": 0,
+        "submissionSuccessRatePct": 100,
+        "avgDbResponseMs": 118.48,
+        "p95DbResponseMs": 323.36,
+        "maxDbQueueDepth": 579,
+        "memoryRssMB": 333.4,
+        "dbEgressMB": 4.031,
+        "storageEgressMB": 450,
+        "duplicateSubmissionsBlocked": 30,
+        "rlsDeniedKeyReadsCount": 5
+      },
+      "scenarios": {
+        "1_login": {
+          "requests": 300,
+          "failed": 0,
+          "errorRatePct": 0,
+          "avgMs": 126.34,
+          "p95Ms": 150.81
+        },
+        "2_exam_load": {
+          "requests": 300,
+          "failed": 0,
+          "errorRatePct": 0,
+          "avgMs": 401.13,
+          "p95Ms": 506.98
+        },
+        "3_question_load": {
+          "requests": 300,
+          "failed": 0,
+          "errorRatePct": 0,
+          "avgMs": 199.58,
+          "p95Ms": 293.7
+        },
+        "4_answer_save_batch": {
+          "requests": 300,
+          "failed": 0,
+          "errorRatePct": 0,
+          "avgMs": 360.2,
+          "p95Ms": 505.78
+        },
+        "5_pdf_load": {
+          "requests": 300,
+          "failed": 0,
+          "errorRatePct": 0,
+          "avgMs": 956.71,
+          "p95Ms": 1421.03
+        },
+        "6_exam_submit": {
+          "requests": 300,
+          "failed": 0,
+          "errorRatePct": 0,
+          "avgMs": 9.41,
+          "p95Ms": 12.51
+        },
+        "7_result_review": {
+          "requests": 300,
+          "failed": 0,
+          "errorRatePct": 0,
+          "avgMs": 5.56,
+          "p95Ms": 8.17
+        }
+      }
+    },
+    {
+      "concurrentStudents": 500,
+      "durationSec": 8.22,
+      "overall": {
+        "avgResponseMs": 597.19,
+        "p95ResponseMs": 2713.23,
+        "errorRatePct": 0,
+        "failedRequests": 0,
+        "submissionSuccessRatePct": 100,
+        "avgDbResponseMs": 207.62,
+        "p95DbResponseMs": 528.73,
+        "maxDbQueueDepth": 974,
+        "memoryRssMB": 450,
+        "dbEgressMB": 6.717,
+        "storageEgressMB": 750,
+        "duplicateSubmissionsBlocked": 50,
+        "rlsDeniedKeyReadsCount": 5
+      },
+      "scenarios": {
+        "1_login": {
+          "requests": 500,
+          "failed": 0,
+          "errorRatePct": 0,
+          "avgMs": 193.23,
+          "p95Ms": 232.38
+        },
+        "2_exam_load": {
+          "requests": 500,
+          "failed": 0,
+          "errorRatePct": 0,
+          "avgMs": 743.55,
+          "p95Ms": 895.35
+        },
+        "3_question_load": {
+          "requests": 500,
+          "failed": 0,
+          "errorRatePct": 0,
+          "avgMs": 355.66,
+          "p95Ms": 496.95
+        },
+        "4_answer_save_batch": {
+          "requests": 500,
+          "failed": 0,
+          "errorRatePct": 0,
+          "avgMs": 628.29,
+          "p95Ms": 841.98
+        },
+        "5_pdf_load": {
+          "requests": 500,
+          "failed": 0,
+          "errorRatePct": 0,
+          "avgMs": 2180.36,
+          "p95Ms": 3232.03
+        },
+        "6_exam_submit": {
+          "requests": 500,
+          "failed": 0,
+          "errorRatePct": 0,
+          "avgMs": 42.18,
+          "p95Ms": 88.37
+        },
+        "7_result_review": {
+          "requests": 500,
+          "failed": 0,
+          "errorRatePct": 0,
+          "avgMs": 37.02,
+          "p95Ms": 82.92
+        }
+      }
+    }
+  ],
+  "legacyComparison200": {
+    "mode": "BEFORE_UNOPTIMIZED_200_USERS",
+    "durationSec": 3.49,
+    "httpRequests": 4200,
+    "dbOps": 4200,
+    "dbEgressMB": 1.625,
+    "avgBootMs": 819.89,
+    "p95BootMs": 1201.39,
+    "avg15ClickSaveTotalMs": 2056.51,
+    "p95DbLatencyMs": 700.29
+  }
+}

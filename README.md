@@ -1,28 +1,20 @@
-# ClassPro Load Testing Guide (50 – 500 Concurrent Students)
+<div align="center">
+<img width="1200" height="475" alt="GHBanner" src="https://ai.google.dev/static/site-assets/images/share-ais-513315318.png" />
+</div>
 
-## 1. Local Controlled Simulator (Zero Production Impact)
-Runs all 7 examination scenarios concurrently at **50, 100, 200, 300, and 500 virtual students** against `mock-supabase-server.mjs`:
-```bash
-node load-tests/run-load-test.mjs
-```
-Results are saved to `load-tests/results-report.json`.
+# Run and deploy your AI Studio app
 
-## 2. Running Against a Staging Supabase Free Plan Project (Recommended Before Exam Day)
-Never run load tests against your production Supabase project or real student accounts.
+This contains everything you need to run your app locally.
 
-1. Create a **staging** Supabase Free Plan project and run `public/portal/sql/supabase-free-plan-optimization.sql`.
-2. Create test accounts (`test-1@students.classpro.local`, etc.) in a JSON file `creds.json`:
-   ```json
-   [
-     { "email": "test-1@students.classpro.local", "password": "TestPassword123!" }
-   ]
-   ```
-3. Run:
-   ```bash
-   TARGET_MODE=staging \
-   SUPABASE_URL="https://YOUR-STAGING-REF.supabase.co" \
-   SUPABASE_ANON_KEY="YOUR-STAGING-ANON-KEY" \
-   TEST_CREDENTIALS_JSON="./creds.json" \
-   node load-tests/run-load-test.mjs
-   ```
-   *Note: When running against live Supabase Auth from a single machine IP, stagger logins by 10–15 seconds per 25 students to avoid triggering Supabase Auth's per-IP 30-req burst limit (`429`).*
+View your app in AI Studio: https://ai.studio/apps/6937d4c7-02f9-4190-baf8-1616d90b3c38
+
+## Run Locally
+
+**Prerequisites:**  Node.js
+
+
+1. Install dependencies:
+   `npm install`
+2. Set the `GEMINI_API_KEY` in [.env.local](.env.local) to your Gemini API key
+3. Run the app:
+   `npm run dev`

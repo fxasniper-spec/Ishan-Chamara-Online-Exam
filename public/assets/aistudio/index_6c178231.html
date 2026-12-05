@@ -1,0 +1,61 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Ishan Chamara | Academic &amp; Exam Portal</title>
+    <meta name="description" content="ClassPro online MCQ and PDF examination portal optimized for 200+ concurrent students on GitHub Pages and Supabase Free Plan." />
+    <meta property="og:title" content="Ishan Chamara | Academic &amp; Exam Portal" />
+    <meta property="og:description" content="ClassPro online MCQ and PDF examination portal optimized for 200+ concurrent students on GitHub Pages and Supabase Free Plan." />
+    <meta property="og:type" content="website" />
+    <meta name="twitter:card" content="summary_large_image" />
+  </head>
+  <body style="margin:0;padding:0;background:#ffffff;">
+    <div id="root"></div>
+    <script>
+      (function () {
+        var mounted = false;
+        window.__mountStaticPortal = async function () {
+          if (mounted || window.__PORTAL_APP_READY__) return;
+          mounted = true;
+          var root = document.getElementById('root');
+          if (!root) return;
+          var params = new URLSearchParams(window.location.search || '');
+          params.set('v', '20261204d');
+          var query = '?' + params.toString();
+          var candidates = ['./portal/index.html', './public/portal/index.html'];
+          var target = null;
+          for (var i = 0; i < candidates.length; i++) {
+            try {
+              var res = await fetch(candidates[i] + query, { method: 'HEAD', cache: 'no-store' });
+              if (res.ok) {
+                target = candidates[i] + query;
+                break;
+              }
+            } catch (e) {}
+          }
+          if (target) {
+            root.innerHTML =
+              '<main style="width:100vw;height:100vh;overflow:hidden;background:#ffffff;">' +
+              '<iframe title="Ishan Chamara Academic &amp; Exam Portal" src="' + target + '" style="width:100%;height:100%;border:0;display:block;"></iframe>' +
+              '</main>';
+          } else {
+            root.innerHTML =
+              '<div style="min-height:100vh;display:flex;align-items:center;justify-content:center;padding:24px;font-family:system-ui,sans-serif;background:#f5f5f5;color:#202124;">' +
+              '<div style="max-width:460px;background:#fff;border:1px solid #e5e7eb;border-radius:16px;padding:28px;text-align:center;">' +
+              '<h1 style="margin:0 0 10px;font-size:20px;color:#B91C1C;">Portal Files Not Found</h1>' +
+              '<p style="margin:0;font-size:14px;line-height:1.6;color:#6B7280;">Make sure the <strong>public/portal/</strong> folder (containing index.html, assets, and scripts) is uploaded to your GitHub Pages repository.</p>' +
+              '</div></div>';
+          }
+        };
+        setTimeout(function () {
+          if (!window.__PORTAL_APP_READY__) {
+            window.__mountStaticPortal();
+          }
+        }, 700);
+      })();
+    </script>
+    <script type="module" src="/src/main.tsx" onerror="window.__mountStaticPortal && window.__mountStaticPortal()"></script>
+  </body>
+</html>
+

@@ -95,9 +95,9 @@
     return ['live', 'bg-emerald-50 text-emerald-700'];
   }
   var CARD = 'bg-white rounded-2xl border border-slate-200/80 shadow-sm';
-  var INP = 'w-full min-h-[44px] px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm outline-none focus:border-blue-600 bg-white';
+  var INP = 'w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm outline-none focus:border-blue-600 bg-white';
   var LAB = 'block text-xs font-bold uppercase text-slate-600 mb-1';
-  function btn(label, fn, cls) { return '<button type="button" onclick="' + fn + '" class="min-h-[40px] px-3.5 py-2 rounded-xl text-xs font-bold inline-flex items-center justify-center ' + (cls || 'border border-slate-300 text-slate-700 hover:bg-slate-50') + '">' + label + '</button>'; }
+  function btn(label, fn, cls) { return '<button type="button" onclick="' + fn + '" class="px-3.5 py-2 rounded-xl text-xs font-bold ' + (cls || 'border border-slate-300 text-slate-700 hover:bg-slate-50') + '">' + label + '</button>'; }
   var BLUE = 'bg-blue-600 hover:bg-blue-700 text-white', RED = 'border border-rose-200 text-rose-600 hover:bg-rose-50';
 
   async function fetchPdfExams(client) {
@@ -200,7 +200,7 @@
     var cards = S.exams.map(function (e) {
       var o = ovOf(e.id), st = status(e), ok = +o.keys_set >= e.question_count;
       return '<div class="' + CARD + ' p-4 sm:p-5">' +
-        '<div class="flex items-start justify-between gap-3"><div class="min-w-0"><h3 class="font-extrabold text-slate-900 break-words">' + esc(e.title) + '</h3>' +
+        '<div class="flex items-start justify-between gap-3"><div class="min-w-0"><h3 class="font-extrabold text-slate-900 truncate">' + esc(e.title) + '</h3>' +
         '<p class="text-xs text-slate-500 mt-0.5">' + esc([e.subject, e.grade].filter(Boolean).join(' \u00b7 ')) + '</p></div>' +
         '<span class="shrink-0 px-2.5 py-1 rounded-full text-xs font-bold ' + st[1] + '">' + L('st_' + st[0]) + '</span></div>' +
         '<div class="flex flex-wrap gap-1.5 mt-3 text-xs font-semibold">' +
@@ -214,9 +214,9 @@
         btn(e.is_published ? L('unpublish') + ' / ' + L('share') : L('publish'), "pdfx.pub('" + esc(e.id) + "')") +
         btn(L('edit'), "pdfx.edit('" + esc(e.id) + "')") + btn(L('del'), "pdfx.del('" + esc(e.id) + "')", RED) + '</div></div>';
     }).join('');
-    return '<div class="space-y-6"><div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3"><div><h1 class="text-xl sm:text-2xl font-extrabold text-slate-900">' + L('page') + '</h1>' +
-      '<p class="text-xs sm:text-sm text-slate-500 mt-0.5">' + L('sub') + '</p></div>' +
-      '<button type="button" onclick="pdfx.edit()" class="w-full sm:w-auto min-h-[44px] px-4 py-2.5 rounded-xl text-sm font-bold ' + BLUE + ' shadow-sm inline-flex items-center justify-center">+ ' + L('create') + '</button></div>' +
+    return '<div class="space-y-6"><div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3"><div><h1 class="text-2xl font-extrabold text-slate-900">' + L('page') + '</h1>' +
+      '<p class="text-sm text-slate-500 mt-0.5">' + L('sub') + '</p></div>' +
+      '<button type="button" onclick="pdfx.edit()" class="self-start px-4 py-2.5 rounded-xl text-sm font-bold ' + BLUE + ' shadow-sm">+ ' + L('create') + '</button></div>' +
       (cards ? '<div class="grid gap-4 lg:grid-cols-2">' + cards + '</div>' : '<div class="' + CARD + ' py-12 text-center text-slate-400 text-sm">' + L('none') + '</div>') +
       renderPdfPublishedHistory() + '</div>';
   }
@@ -259,24 +259,24 @@
         var matchedExam = !item.exam_year ? byId(item.exam_id) : null;
         var yrText = item.exam_year || (matchedExam ? resolvePdfExamYear(matchedExam) : '');
         return '<tr class="hover:bg-slate-50/70 transition">' +
-          '<td class="py-3.5 px-4 sm:px-6 font-bold text-slate-500">' + (idx + 1) + '</td>' +
+          '<td class="py-3.5 px-6 font-bold text-slate-500">' + (idx + 1) + '</td>' +
           '<td class="py-3.5 px-4 font-bold text-slate-900">' + esc(item.exam_name) + '</td>' +
           '<td class="py-3.5 px-4">' + renderYearBadges(yrText) + '</td>' +
           '<td class="py-3.5 px-4 text-slate-600 whitespace-nowrap">' + esc(fmtDateOnly(item.published_at)) + '</td>' +
           '<td class="py-3.5 px-4 text-slate-600 font-mono text-xs whitespace-nowrap">' + esc(fmtTimeOnly(item.published_at)) + '</td>' +
-          '<td class="py-3.5 px-4 sm:px-6 text-right whitespace-nowrap"><span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-bold bg-emerald-50 text-emerald-700"><span class="w-1.5 h-1.5 rounded-full bg-emerald-500"></span>' + esc(item.status || 'Published') + '</span></td>' +
+          '<td class="py-3.5 px-6 text-right whitespace-nowrap"><span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-bold bg-emerald-50 text-emerald-700"><span class="w-1.5 h-1.5 rounded-full bg-emerald-500"></span>' + esc(item.status || 'Published') + '</span></td>' +
           '</tr>';
       }).join('') : '<tr><td colspan="6" class="py-10 text-center text-slate-400">No PDF exams have been published yet.</td></tr>';
 
-      body = '<div class="overflow-x-auto"><table class="w-full text-left border-collapse min-w-[600px]">' +
+      body = '<div class="overflow-x-auto"><table class="w-full text-left border-collapse">' +
         '<thead><tr class="bg-slate-50 text-[11px] font-bold uppercase tracking-wider text-slate-500 border-b border-slate-200/70">' +
-        '<th class="py-3.5 px-4 sm:px-6 w-14">No.</th><th class="py-3.5 px-4">Paper Name</th><th class="py-3.5 px-4">Exam Year</th><th class="py-3.5 px-4">Published Date</th><th class="py-3.5 px-4">Published Time</th><th class="py-3.5 px-4 sm:px-6 text-right">Status</th>' +
+        '<th class="py-3.5 px-6 w-16">No.</th><th class="py-3.5 px-4">Paper Name</th><th class="py-3.5 px-4">Exam Year</th><th class="py-3.5 px-4">Published Date</th><th class="py-3.5 px-4">Published Time</th><th class="py-3.5 px-6 text-right">Status</th>' +
         '</tr></thead><tbody class="divide-y divide-slate-100 text-sm">' + trs + '</tbody></table></div>';
     }
 
     return '<div class="' + CARD + ' overflow-hidden">' +
-      '<div class="px-4 sm:px-6 py-4 border-b border-slate-100 flex flex-col sm:flex-row sm:items-center justify-between gap-2">' +
-        '<div><h2 class="text-base sm:text-lg font-extrabold text-slate-900">PDF Published History</h2>' +
+      '<div class="px-6 py-4 border-b border-slate-100 flex flex-col sm:flex-row sm:items-center justify-between gap-2">' +
+        '<div><h2 class="text-lg font-extrabold text-slate-900">PDF Published History</h2>' +
         '<p class="text-xs text-slate-500 mt-0.5">Permanent record of published PDF examinations (newest first).</p></div>' +
         '<span class="self-start sm:self-auto px-2.5 py-1 rounded-full bg-slate-100 text-slate-600 text-xs font-bold">' + rows.length + ' ' + (rows.length === 1 ? 'record' : 'records') + '</span>' +
       '</div>' + body + '</div>';
@@ -293,16 +293,15 @@
     var oopts = [4, 5, 6].map(function (n) { return '<option value="' + n + '"' + ((e ? e.option_count : 4) === n ? ' selected' : '') + '>' + n + ' (A\u2013' + LET[n - 1] + ')</option>'; }).join('');
     var f = function (lab, inner) { return '<div><label class="' + LAB + '">' + lab + '</label>' + inner + '</div>'; };
     var num = function (k, id2, d, extra) { return '<input id="px-' + id2 + '" type="number" inputmode="decimal" ' + extra + ' value="' + v(k, d) + '" class="' + INP + '"' + (id2 === 'dur' ? '' : dis) + ' />'; };
-    openCustomModal('<div class="bg-white rounded-2xl max-w-lg w-full max-h-[90dvh] overflow-y-auto p-4 sm:p-6 shadow-2xl">' +
-      '<div class="flex items-center justify-between gap-2 mb-4"><h3 class="text-lg font-extrabold text-slate-900">' + (e ? L('edit') : L('create')) + '</h3>' +
-      '<button type="button" onclick="closeCustomModal()" class="min-w-[40px] min-h-[40px] flex items-center justify-center rounded-lg text-slate-400 hover:bg-slate-100"><i data-lucide="x" class="w-5 h-5"></i></button></div>' +
+    openCustomModal('<div class="bg-white rounded-2xl max-w-lg w-full max-h-[92vh] overflow-y-auto p-5 sm:p-6 shadow-2xl">' +
+      '<h3 class="text-lg font-extrabold text-slate-900 mb-4">' + (e ? L('edit') : L('create')) + '</h3>' +
       '<form onsubmit="pdfx.save(event,\'' + (e ? esc(e.id) : '') + '\')" class="space-y-3.5">' +
       f(L('f_title'), '<input id="px-title" required maxlength="200" value="' + v('title', '') + '" class="' + INP + '" />') +
-      '<div class="grid grid-cols-1 sm:grid-cols-2 gap-3">' + f(L('f_subject'), '<input id="px-subject" maxlength="80" value="' + v('subject', '') + '" class="' + INP + '" />') +
+      '<div class="grid grid-cols-2 gap-3">' + f(L('f_subject'), '<input id="px-subject" maxlength="80" value="' + v('subject', '') + '" class="' + INP + '" />') +
       f(L('f_grade'), '<input id="px-grade" maxlength="40" value="' + v('grade', '') + '" class="' + INP + '" />') + '</div>' +
-      '<div class="grid grid-cols-1 sm:grid-cols-2 gap-3">' + f(L('f_dur'), num('duration_min', 'dur', '60', 'min="1" max="600" step="1" required')) +
+      '<div class="grid grid-cols-2 gap-3">' + f(L('f_dur'), num('duration_min', 'dur', '60', 'min="1" max="600" step="1" required')) +
       f(L('f_qn'), num('question_count', 'qn', '40', 'min="1" max="200" step="1" required')) + '</div>' +
-      '<div class="grid grid-cols-1 sm:grid-cols-2 gap-3">' + f(L('f_marks'), num('marks_per_question', 'marks', '1', 'min="0.25" step="0.25" required')) +
+      '<div class="grid grid-cols-2 gap-3">' + f(L('f_marks'), num('marks_per_question', 'marks', '1', 'min="0.25" step="0.25" required')) +
       f(L('f_opt'), '<select id="px-opt" class="' + INP + '"' + dis + '>' + oopts + '</select>') + '</div>' +
       f(L('f_neg'), num('negative_marks', 'neg', '0', 'min="0" step="0.25"')) +
       f(L('f_year'), '<select id="px-year" class="' + INP + '">' + yopts + '</select>') +
@@ -310,10 +309,8 @@
       f(L('f_cdn'), '<input id="px-cdn" type="url" maxlength="500" placeholder="https://cdn.example.com/papers/exam.pdf" value="' + v('external_pdf_url', '') + '" class="' + INP + '" />' +
         '<p class="text-[11px] text-slate-500 mt-1">' + L('f_cdn_h') + '</p>') +
       (lk ? '<p class="text-xs font-semibold text-amber-700 bg-amber-50 rounded-xl p-3">' + L('locked') + '</p>' : '') +
-      '<div class="pt-3 flex flex-col-reverse sm:flex-row sm:justify-end gap-2 border-t border-slate-100">' +
-      '<button type="button" onclick="closeCustomModal()" class="min-h-[44px] px-4 py-2 rounded-xl text-xs font-bold border border-slate-300 text-slate-700 hover:bg-slate-50">' + L('cancel') + '</button>' +
-      '<button type="submit" id="px-save" class="min-h-[44px] px-5 py-2 rounded-xl text-sm font-bold ' + BLUE + '">' + L('save') + '</button></div></form></div>');
-    if (window.lucide) lucide.createIcons();
+      '<div class="pt-3 flex justify-end gap-2 border-t border-slate-100">' + btn(L('cancel'), 'closeCustomModal()') +
+      '<button type="submit" id="px-save" class="px-5 py-2 rounded-xl text-sm font-bold ' + BLUE + '">' + L('save') + '</button></div></form></div>');
   }
 
   async function checkPdf(f) {
@@ -424,14 +421,14 @@
     var e = byId(S.id); if (!e) return pageList();
     var rows = '';
     for (var q = 1; q <= e.question_count; q++) rows += '<div id="kr-' + q + '" class="flex items-center gap-2 py-2 border-b border-slate-100">' + rowHtml(e, q) + '</div>';
-    return '<div class="space-y-4 pb-28"><div class="flex flex-wrap items-center gap-3">' + btn('\u2190 ' + L('back'), "pdfx.back()") + '<div class="min-w-0 flex-1"><h1 class="text-lg sm:text-xl font-extrabold text-slate-900 truncate">' + L('key') + ' \u2013 ' + esc(e.title) + '</h1></div></div>' +
-      '<div class="' + CARD + ' p-4"><div class="flex flex-wrap items-center justify-between gap-2 mb-2"><label class="' + LAB + ' mb-0">' + L('quick') + ' (' + letters(e.option_count) + ')</label>' + btn(L('open_pdf'), "pdfx.openPdf('" + esc(e.id) + "')") + '</div>' +
-      '<div class="flex flex-col sm:flex-row gap-2"><input id="px-quick" placeholder="ABCD\u2026" autocapitalize="characters" autocomplete="off" class="' + INP + ' font-mono" /><button type="button" onclick="pdfx.fill()" class="min-h-[44px] px-4 rounded-xl text-sm font-bold ' + BLUE + ' shrink-0">' + L('apply') + '</button></div>' +
+    return '<div class="space-y-4 pb-24"><div class="flex items-center gap-3">' + btn('\u2190 ' + L('back'), "pdfx.back()") + '<div class="min-w-0"><h1 class="text-xl font-extrabold text-slate-900 truncate">' + L('key') + ' \u2013 ' + esc(e.title) + '</h1></div></div>' +
+      '<div class="' + CARD + ' p-4"><div class="flex items-center justify-between gap-2 mb-2"><label class="' + LAB + ' mb-0">' + L('quick') + ' (' + letters(e.option_count) + ')</label>' + btn(L('open_pdf'), "pdfx.openPdf('" + esc(e.id) + "')") + '</div>' +
+      '<div class="flex gap-2"><input id="px-quick" placeholder="ABCD\u2026" autocapitalize="characters" autocomplete="off" class="' + INP + ' font-mono" /><button type="button" onclick="pdfx.fill()" class="px-4 rounded-xl text-sm font-bold ' + BLUE + '">' + L('apply') + '</button></div>' +
       '<p class="text-[11px] text-slate-500 mt-1">' + L('quick_h') + '</p></div>' +
-      '<div class="' + CARD + ' px-3 sm:px-4 py-1">' + rows + '</div></div>' +
-      '<div class="fixed bottom-0 inset-x-0 lg:left-64 z-30 bg-white/95 backdrop-blur border-t border-slate-200 p-3 pb-safe flex items-center justify-between gap-3 no-print">' +
+      '<div class="' + CARD + ' px-4 py-1">' + rows + '</div></div>' +
+      '<div class="fixed bottom-0 inset-x-0 lg:left-64 z-30 bg-white/95 backdrop-blur border-t border-slate-200 p-3 flex items-center justify-between gap-3 no-print">' +
       '<span class="text-sm font-bold text-slate-700"><span id="kcount">' + countKey() + '</span>/' + e.question_count + ' ' + L('set_n') + '</span>' +
-      '<button type="button" id="px-savekey" onclick="pdfx.saveKey()" class="min-h-[44px] px-5 py-2.5 rounded-xl text-sm font-bold ' + BLUE + '">' + L('save_key') + '</button></div>';
+      '<button type="button" id="px-savekey" onclick="pdfx.saveKey()" class="px-5 py-2.5 rounded-xl text-sm font-bold ' + BLUE + '">' + L('save_key') + '</button></div>';
   }
   function pick(q, o) {
     var e = byId(S.id);
@@ -496,16 +493,14 @@
     var share = e.is_published ? '<div class="rounded-xl bg-blue-50 border border-blue-100 p-3 space-y-2">' +
       '<div><div class="' + LAB + '">' + L('link') + '</div><div class="flex gap-2"><input readonly id="px-link" value="' + esc(link(e)) + '" class="' + INP + ' text-xs" />' + btn(L('copy'), "pdfx.copy('px-link')") + '</div></div>' +
       '<div><div class="' + LAB + '">' + L('code') + '</div><div class="flex gap-2"><input readonly id="px-codev" value="' + esc(e.exam_code) + '" class="' + INP + ' font-mono tracking-widest text-lg font-extrabold" />' + btn(L('copy'), "pdfx.copy('px-codev')") + '</div></div></div>' : '';
-    openCustomModal('<div class="bg-white rounded-2xl max-w-lg w-full max-h-[90dvh] overflow-y-auto p-4 sm:p-6 shadow-2xl space-y-3.5">' +
-      '<div class="flex items-center justify-between gap-2"><h3 class="text-lg font-extrabold text-slate-900 break-words min-w-0">' + esc(e.title) + '</h3>' +
-      '<button type="button" onclick="closeCustomModal()" class="min-w-[40px] min-h-[40px] flex items-center justify-center rounded-lg text-slate-400 hover:bg-slate-100 shrink-0"><i data-lucide="x" class="w-5 h-5"></i></button></div>' +
+    openCustomModal('<div class="bg-white rounded-2xl max-w-lg w-full max-h-[92vh] overflow-y-auto p-5 sm:p-6 shadow-2xl space-y-3.5">' +
+      '<h3 class="text-lg font-extrabold text-slate-900">' + esc(e.title) + '</h3>' +
       (+o.keys_set < e.question_count ? '<p class="text-xs font-semibold text-rose-700 bg-rose-50 rounded-xl p-3">' + L('e_key') + '</p>' : '') + share +
-      '<div class="grid grid-cols-1 sm:grid-cols-2 gap-3"><div><label class="' + LAB + '">' + L('f_start') + '</label><input id="px-st" type="datetime-local" value="' + toLocalInput(e.starts_at) + '" class="' + INP + '" /></div>' +
+      '<div class="grid grid-cols-2 gap-3"><div><label class="' + LAB + '">' + L('f_start') + '</label><input id="px-st" type="datetime-local" value="' + toLocalInput(e.starts_at) + '" class="' + INP + '" /></div>' +
       '<div><label class="' + LAB + '">' + L('f_end') + '</label><input id="px-en" type="datetime-local" value="' + toLocalInput(e.ends_at) + '" class="' + INP + '" /></div></div>' +
       '<div><label class="' + LAB + '">' + L('f_review') + '</label><select id="px-rv" class="' + INP + '"><option value="immediately"' + sel('immediately') + '>' + L('rv_immediately') + '</option><option value="after_close"' + sel('after_close') + '>' + L('rv_after_close') + '</option><option value="never"' + sel('never') + '>' + L('rv_never') + '</option></select></div>' +
       '<div id="px-pub-actions" class="pt-3 flex flex-wrap justify-end gap-2 border-t border-slate-100">' + btn(L('cancel'), 'closeCustomModal()') +
       (e.is_published ? btn(L('unpublish'), "pdfx.setPub('" + esc(id) + "',false)", RED) + btn(L('save'), "pdfx.setPub('" + esc(id) + "',true)", BLUE) : btn(L('publish'), "pdfx.setPub('" + esc(id) + "',true)", BLUE)) + '</div></div>');
-    if (window.lucide) lucide.createIcons();
   }
   async function setPub(id, on) {
     if (S.pubBusy) return;
@@ -593,7 +588,7 @@
       var p = q.correct_pct, c = p == null ? 'bg-slate-300' : p < 40 ? 'bg-rose-500' : p < 70 ? 'bg-amber-500' : 'bg-emerald-500';
       return '<div class="flex items-center gap-2 text-xs"><span class="w-9 font-bold text-slate-500">Q' + q.q + '</span><div class="flex-1 h-2.5 bg-slate-100 rounded-full overflow-hidden"><div class="h-full ' + c + '" style="width:' + (p || 0) + '%"></div></div><span class="w-11 text-right font-semibold">' + (p == null ? '\u2014' : p + '%') + '</span></div>';
     }).join('');
-    return '<div class="space-y-5"><div class="flex flex-wrap items-center gap-3">' + btn('\u2190 ' + L('back'), 'pdfx.back()') + '<h1 class="text-lg sm:text-xl font-extrabold text-slate-900 flex-1 min-w-0 truncate">' + L('results') + ' \u2013 ' + esc(e.title) + '</h1>' + (a.length ? btn(L('export'), 'pdfx.csv()', BLUE) : '') + '</div>' +
+    return '<div class="space-y-5"><div class="flex flex-wrap items-center gap-3">' + btn('\u2190 ' + L('back'), 'pdfx.back()') + '<h1 class="text-xl font-extrabold text-slate-900 flex-1 min-w-0 truncate">' + L('results') + ' \u2013 ' + esc(e.title) + '</h1>' + (a.length ? btn(L('export'), 'pdfx.csv()', BLUE) : '') + '</div>' +
       '<div class="grid grid-cols-2 lg:grid-cols-4 gap-3">' + tile(L('s_sub'), a.length) + tile(L('s_prog'), st.in_progress) + tile(L('s_avg'), avg) + tile(L('s_top'), top) + '</div>' +
       (a.length ? '<div class="' + CARD + ' overflow-x-auto"><table class="w-full text-left text-sm min-w-[620px]"><thead><tr class="bg-slate-50 text-[11px] font-bold uppercase text-slate-500"><th class="py-3 px-3">' + L('rank') + '</th><th class="py-3 px-3">' + L('student') + '</th><th class="py-3 px-3">' + L('score') + '</th><th class="py-3 px-3">%</th><th class="py-3 px-3">\u2713 / \u2717 / \u2013</th><th class="py-3 px-3">' + L('time') + '</th><th class="py-3 px-3">' + L('tabs') + '</th></tr></thead><tbody>' + tbody + '</tbody></table></div>' +
         '<div class="' + CARD + ' p-4 space-y-2"><h3 class="font-extrabold text-slate-900 mb-1">' + L('perq') + '</h3>' + bars + '</div>'

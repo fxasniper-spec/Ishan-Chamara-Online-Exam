@@ -35,7 +35,7 @@
   var getState = function () { return window.__classproGetState ? window.__classproGetState() : (typeof state !== 'undefined' ? state : null); };
   var isStudent = function () { var st = getState(); return !!(st && st.currentUser && st.currentUser.role === 'student'); };
   var card = 'bg-white rounded-2xl border border-slate-200 shadow-sm';
-  var primary = 'bg-red-600 hover:bg-red-700 text-white';
+  var primary = 'bg-[#FFC907] hover:bg-[#E5B000] text-[#0B1F3F]';
 
   function toast(msg, type) {
     if (typeof window.showToast === 'function') showToast(msg, type || 'info');
@@ -310,24 +310,24 @@
 
   function listPage() {
     if (S.loading) {
-      return '<div class="space-y-5"><div><h1 class="text-xl sm:text-2xl font-extrabold text-slate-900">PDF MCQ Exams</h1><p class="text-xs sm:text-sm text-slate-500 mt-1">Published question papers assigned to your exam year.</p></div>' +
-        '<div class="' + card + ' p-8 sm:p-10 text-center text-slate-400">Loading…</div></div>';
+      return '<div class="space-y-5"><div><h1 class="text-2xl font-extrabold text-slate-900">PDF MCQ Exams</h1><p class="text-sm text-slate-500 mt-1">Published question papers assigned to your exam year.</p></div>' +
+        '<div class="' + card + ' p-10 text-center text-slate-400">Loading…</div></div>';
     }
     var cards = S.exams.map(function (e) {
       var now = Date.now(), upcoming = e.starts_at && now < new Date(e.starts_at).getTime();
       var closed = e.ends_at && now > new Date(e.ends_at).getTime();
       var status = upcoming ? 'Not started' : closed ? 'Closed' : 'Available';
       var disabled = upcoming || closed;
-      return '<article class="' + card + ' p-4 sm:p-5 flex flex-col gap-4">' +
-        '<div class="flex items-start justify-between gap-3"><div class="min-w-0"><h2 class="font-extrabold text-slate-900 text-base sm:text-lg break-words">' + esc(e.title) + '</h2><p class="text-xs sm:text-sm text-slate-500 mt-1">' + esc([e.subject, e.grade].filter(Boolean).join(' · ')) + '</p></div>' +
-        '<span class="shrink-0 text-xs font-bold px-3 py-1 rounded-full ' + (disabled ? 'bg-amber-50 text-amber-700' : 'bg-emerald-50 text-emerald-700') + '">' + status + '</span></div>' +
-        '<div class="grid grid-cols-3 gap-2 rounded-xl bg-slate-50 p-3 text-center"><div><b class="block text-slate-900 text-sm sm:text-base">' + e.duration_min + '</b><small class="text-slate-500 text-[11px] sm:text-xs">Minutes</small></div><div><b class="block text-slate-900 text-sm sm:text-base">' + e.question_count + '</b><small class="text-slate-500 text-[11px] sm:text-xs">Questions</small></div><div><b class="block text-slate-900 text-sm sm:text-base">' + (Number(e.question_count) * Number(e.marks_per_question)) + '</b><small class="text-slate-500 text-[11px] sm:text-xs">Total marks</small></div></div>' +
+      return '<article class="' + card + ' p-5 flex flex-col gap-4">' +
+        '<div class="flex items-start justify-between gap-3"><div><h2 class="font-extrabold text-slate-900 text-lg">' + esc(e.title) + '</h2><p class="text-sm text-slate-500 mt-1">' + esc([e.subject, e.grade].filter(Boolean).join(' · ')) + '</p></div>' +
+        '<span class="text-xs font-bold px-3 py-1 rounded-full ' + (disabled ? 'bg-amber-50 text-amber-700' : 'bg-emerald-50 text-emerald-700') + '">' + status + '</span></div>' +
+        '<div class="grid grid-cols-3 gap-2 rounded-xl bg-slate-50 p-3 text-center"><div><b class="block text-slate-900">' + e.duration_min + '</b><small class="text-slate-500">Minutes</small></div><div><b class="block text-slate-900">' + e.question_count + '</b><small class="text-slate-500">Questions</small></div><div><b class="block text-slate-900">' + (Number(e.question_count) * Number(e.marks_per_question)) + '</b><small class="text-slate-500">Total marks</small></div></div>' +
         (+e.negative_marks > 0 ? '<div class="text-xs font-semibold text-amber-700 bg-amber-50 rounded-xl px-3 py-2">Negative marking: −' + +e.negative_marks + ' mark(s) per wrong answer</div>' : '') +
-        '<button type="button" ' + (disabled ? 'disabled' : '') + ' onclick="pdfxStudent.start(\'' + esc(e.id) + '\')" class="w-full min-h-[44px] rounded-xl px-4 py-3 text-sm font-bold ' + (disabled ? 'bg-slate-200 text-slate-500' : primary) + '">' + (disabled ? status : 'Start / Continue Exam') + '</button></article>';
+        '<button type="button" ' + (disabled ? 'disabled' : '') + ' onclick="pdfxStudent.start(\'' + esc(e.id) + '\')" class="w-full rounded-xl px-4 py-3 text-sm font-bold ' + (disabled ? 'bg-slate-200 text-slate-500' : primary) + '">' + (disabled ? status : 'Start / Continue Exam') + '</button></article>';
     }).join('');
-    return '<div class="space-y-5"><div><h1 class="text-xl sm:text-2xl font-extrabold text-slate-900">PDF MCQ Exams</h1><p class="text-xs sm:text-sm text-slate-500 mt-1">Published question papers assigned to your exam year.</p></div>' +
+    return '<div class="space-y-5"><div><h1 class="text-2xl font-extrabold text-slate-900">PDF MCQ Exams</h1><p class="text-sm text-slate-500 mt-1">Published question papers assigned to your exam year.</p></div>' +
       (S.message ? '<div class="rounded-xl border border-rose-200 bg-rose-50 text-rose-700 p-4 text-sm">' + esc(S.message) + '</div>' : '') +
-      (cards ? '<div class="grid gap-4 md:grid-cols-2">' + cards + '</div>' : '<div class="' + card + ' p-8 sm:p-10 text-center text-slate-500">No published PDF exams are available right now.</div>') + '</div>';
+      (cards ? '<div class="grid gap-4 md:grid-cols-2">' + cards + '</div>' : '<div class="' + card + ' p-10 text-center text-slate-500">No published PDF exams are available right now.</div>') + '</div>';
   }
 
   async function start(id) {
@@ -431,7 +431,7 @@
       if (host) {
         host.innerHTML = '<div class="p-8 text-center text-rose-700 text-sm bg-white rounded-2xl border border-rose-200 max-w-lg mx-auto space-y-3">' +
           '<div>PDF could not be displayed. ' + esc(S.pdfError) + '</div>' +
-          '<button type="button" onclick="pdfxStudent.retryPdf()" class="px-4 py-2 rounded-xl bg-red-600 text-white text-xs font-bold">Retry Download</button>' +
+          '<button type="button" onclick="pdfxStudent.retryPdf()" class="px-4 py-2 rounded-xl bg-[#FFC907] text-[#0B1F3F] text-xs font-bold">Retry Download</button>' +
         '</div>';
       }
     }
@@ -598,12 +598,12 @@
     var bubbles = '';
     for (var o = 1; o <= optCount; o++) {
       var sel = chosen === o;
-      bubbles += '<button type="button" onclick="pdfxStudent.answer(' + q + ',' + o + ',false)" class="h-10 flex-1 min-w-[36px] max-w-[46px] rounded-xl border text-xs font-extrabold transition ' +
-        (sel ? 'bg-red-600 border-red-600 text-white shadow-sm' : 'bg-white border-slate-300 text-slate-700 hover:border-red-400 hover:bg-red-50/50') + '">' + LETTERS[o - 1] + '</button>';
+      bubbles += '<button type="button" onclick="pdfxStudent.answer(' + q + ',' + o + ',false)" class="h-9 flex-1 min-w-[34px] max-w-[44px] rounded-xl border text-xs font-extrabold transition ' +
+        (sel ? 'bg-[#FFC907] border-[#FFC907] text-[#0B1F3F] shadow-sm' : 'bg-white border-slate-300 text-slate-700 hover:border-[#FFC907] hover:bg-[#FFF9DB]/50') + '">' + LETTERS[o - 1] + '</button>';
     }
-    return '<span class="w-8 shrink-0 text-xs font-extrabold ' + (active ? 'text-red-700' : chosen ? 'text-emerald-700' : 'text-slate-500') + '">Q' + q + '</span>' +
+    return '<span class="w-8 shrink-0 text-xs font-extrabold ' + (active ? 'text-[#0A8F5B]' : chosen ? 'text-emerald-700' : 'text-slate-500') + '">Q' + q + '</span>' +
       '<div class="flex flex-1 gap-1.5" onclick="event.stopPropagation()">' + bubbles + '</div>' +
-      '<button type="button" onclick="event.stopPropagation();pdfxStudent.flag(' + q + ')" title="Flag for review" class="h-10 w-10 shrink-0 rounded-lg border flex items-center justify-center text-xs font-bold ' +
+      '<button type="button" onclick="event.stopPropagation();pdfxStudent.flag(' + q + ')" title="Flag for review" class="h-8 w-8 shrink-0 rounded-lg border flex items-center justify-center text-xs font-bold ' +
       (flg ? 'bg-amber-100 border-amber-300 text-amber-800' : 'bg-white border-slate-200 text-slate-400 hover:text-amber-600') + '">⚑</button>';
   }
 
@@ -611,7 +611,7 @@
     var chosen = Number(S.answers[String(q)] || 0);
     var active = S.currentQ === q;
     return 'flex items-center gap-2 px-2.5 py-2 rounded-xl border cursor-pointer transition ' +
-      (active ? 'bg-red-50/70 border-red-300 ring-1 ring-red-200'
+      (active ? 'bg-[#FFF9DB]/70 border-[#F3DE8A] ring-1 ring-[#F3DE8A]'
         : chosen ? 'bg-emerald-50/40 border-emerald-200/70' : 'bg-white border-slate-200/80');
   }
 
@@ -636,8 +636,8 @@
       if (!fhost) return;
       var tab = function (id, label) {
         var on = S.filter === id;
-        return '<button type="button" onclick="pdfxStudent.setFilter(\'' + id + '\')" class="flex-1 min-h-[38px] py-1.5 px-2 rounded-lg text-[11px] font-bold transition ' +
-          (on ? 'bg-red-600 text-white shadow-sm' : 'bg-slate-100 text-slate-600 hover:bg-slate-200/70') + '">' + label + '</button>';
+        return '<button type="button" onclick="pdfxStudent.setFilter(\'' + id + '\')" class="flex-1 py-1.5 px-2 rounded-lg text-[11px] font-bold transition ' +
+          (on ? 'bg-[#FFC907] text-[#0B1F3F] shadow-sm' : 'bg-slate-100 text-slate-600 hover:bg-slate-200/70') + '">' + label + '</button>';
       };
       fhost.innerHTML = tab('all', 'All (' + total + ')') +
         tab('unanswered', 'Left (' + unanswered + ')') +
@@ -781,19 +781,19 @@
     for (var i = 1; i <= Number(S.exam.option_count); i++) {
       var sel = chosen === i;
       opts += '<button type="button" onclick="pdfxStudent.answer(' + q + ',' + i + ',true)" class="flex-1 max-w-[60px] h-11 rounded-xl border-2 text-sm font-extrabold transition ' +
-        (sel ? 'bg-red-600 border-red-600 text-white shadow-sm' : 'bg-white border-slate-200 text-slate-700 active:scale-95') + '">' + LETTERS[i - 1] + '</button>';
+        (sel ? 'bg-[#FFC907] border-[#FFC907] text-[#0B1F3F] shadow-sm' : 'bg-white border-slate-200 text-slate-700 active:scale-95') + '">' + LETTERS[i - 1] + '</button>';
     }
 
     host.innerHTML =
-      '<div class="flex items-center justify-between gap-1.5 mb-2">' +
-        '<div class="flex items-center gap-1">' +
-          '<button type="button" onclick="pdfxStudent.goQ(' + (q - 1) + ')" ' + (q <= 1 ? 'disabled' : '') + ' class="min-h-[38px] px-2.5 py-1.5 rounded-lg border border-slate-200 text-xs font-bold text-slate-700 disabled:opacity-35">‹ Prev</button>' +
-          '<button type="button" onclick="pdfxStudent.toggleMobileOmr(true)" class="min-h-[38px] px-2.5 py-1.5 rounded-lg bg-slate-100 text-xs font-extrabold text-slate-800">Q ' + q + '/' + total + ' ▾</button>' +
-          '<button type="button" onclick="pdfxStudent.goQ(' + (q + 1) + ')" ' + (q >= total ? 'disabled' : '') + ' class="min-h-[38px] px-2.5 py-1.5 rounded-lg border border-slate-200 text-xs font-bold text-slate-700 disabled:opacity-35">Next ›</button>' +
+      '<div class="flex items-center justify-between gap-2 mb-2">' +
+        '<div class="flex items-center gap-1.5">' +
+          '<button type="button" onclick="pdfxStudent.goQ(' + (q - 1) + ')" ' + (q <= 1 ? 'disabled' : '') + ' class="px-2.5 py-1 rounded-lg border border-slate-200 text-xs font-bold text-slate-700 disabled:opacity-35">‹ Prev</button>' +
+          '<button type="button" onclick="pdfxStudent.toggleMobileOmr(true)" class="px-2.5 py-1 rounded-lg bg-slate-100 text-xs font-extrabold text-slate-800">Q ' + q + ' / ' + total + ' ▾</button>' +
+          '<button type="button" onclick="pdfxStudent.goQ(' + (q + 1) + ')" ' + (q >= total ? 'disabled' : '') + ' class="px-2.5 py-1 rounded-lg border border-slate-200 text-xs font-bold text-slate-700 disabled:opacity-35">Next ›</button>' +
         '</div>' +
-        '<div class="flex items-center gap-1">' +
-          '<button type="button" onclick="pdfxStudent.toggleAutoNext()" class="min-h-[38px] px-2.5 py-1.5 rounded-lg border text-[11px] font-bold ' + (S.autoNext ? 'bg-emerald-50 border-emerald-300 text-emerald-700' : 'border-slate-200 text-slate-500') + '">Auto →</button>' +
-          '<button type="button" onclick="pdfxStudent.flag(' + q + ')" class="min-h-[38px] min-w-[38px] px-2.5 py-1.5 rounded-lg border text-xs font-bold ' + (flg ? 'bg-amber-50 border-amber-300 text-amber-800' : 'border-slate-200 text-slate-600') + '">⚑</button>' +
+        '<div class="flex items-center gap-1.5">' +
+          '<button type="button" onclick="pdfxStudent.toggleAutoNext()" class="px-2 py-1 rounded-lg border text-[11px] font-bold ' + (S.autoNext ? 'bg-emerald-50 border-emerald-300 text-emerald-700' : 'border-slate-200 text-slate-500') + '">Auto →</button>' +
+          '<button type="button" onclick="pdfxStudent.flag(' + q + ')" class="px-2.5 py-1 rounded-lg border text-xs font-bold ' + (flg ? 'bg-amber-50 border-amber-300 text-amber-800' : 'border-slate-200 text-slate-600') + '">⚑</button>' +
         '</div>' +
       '</div>' +
       '<div class="flex items-center justify-center gap-2">' + opts + '</div>';
@@ -827,19 +827,19 @@
 
   function examPage() {
     var answered = Object.keys(S.answers).length, total = Number(S.exam.question_count);
-    return '<div class="h-dvh flex flex-col bg-slate-100 overflow-hidden">' +
+    return '<div class="h-screen flex flex-col bg-slate-100 overflow-hidden">' +
       /* Persistent offline / retry submission banner */
       '<div id="pdfx-offline-banner" class="' + (S.submitFailed ? '' : 'hidden ') + 'shrink-0 bg-amber-50 border-b border-amber-200 px-4 py-2 text-xs font-bold text-amber-900 flex items-center justify-between gap-2 z-30">' +
         '<span>Network issue detected — all marked answers are safely stored locally.</span>' +
-        '<button type="button" onclick="pdfxStudent.retrySubmit()" class="min-h-[36px] px-3 py-1 rounded-lg bg-red-600 text-white font-bold shrink-0">Retry Submit</button>' +
+        '<button type="button" onclick="pdfxStudent.retrySubmit()" class="px-3 py-1 rounded-lg bg-[#FFC907] text-[#0B1F3F] font-bold shrink-0">Retry Submit</button>' +
       '</div>' +
 
       /* Top Bar */
-      '<header class="shrink-0 bg-white border-b border-slate-200 px-2.5 sm:px-5 py-2 sm:py-2.5 pt-safe flex items-center justify-between gap-2 z-20">' +
+      '<header class="shrink-0 bg-white border-b border-slate-200 px-3 sm:px-5 py-2.5 flex items-center justify-between gap-2 z-20">' +
         '<div class="flex items-center gap-2 min-w-0">' +
-          '<button type="button" onclick="pdfxStudent.back()" title="Back to exams (progress is saved)" class="min-w-[40px] min-h-[40px] flex items-center justify-center rounded-xl border border-slate-200 hover:bg-slate-50 text-slate-700 shrink-0 text-sm font-bold">←</button>' +
+          '<button type="button" onclick="pdfxStudent.back()" title="Back to exams (progress is saved)" class="p-2 rounded-xl border border-slate-200 hover:bg-slate-50 text-slate-700 shrink-0 text-xs font-bold">←</button>' +
           '<div class="min-w-0">' +
-            '<h1 class="font-extrabold text-slate-900 text-xs sm:text-base truncate">' + esc(S.exam.title) + '</h1>' +
+            '<h1 class="font-extrabold text-slate-900 text-sm sm:text-base truncate">' + esc(S.exam.title) + '</h1>' +
             '<p class="text-[11px] text-slate-500 truncate hidden sm:block">' + esc(S.exam.subject || 'PDF MCQ Exam') + ' · ' + total + ' questions</p>' +
           '</div>' +
         '</div>' +
@@ -854,35 +854,35 @@
           '<button type="button" onclick="pdfxStudent.setZoom(0.2)" class="px-2 py-1 rounded-lg bg-white text-xs font-bold text-slate-700 shadow-sm">+</button>' +
         '</div>' +
         /* Timer + Sync + Submit */
-        '<div class="flex items-center gap-1.5 sm:gap-3 shrink-0">' +
+        '<div class="flex items-center gap-2 sm:gap-3 shrink-0">' +
           '<span id="pdfx-sync-pill" class="hidden sm:inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-bold bg-emerald-50 text-emerald-700 border border-emerald-200">Synced</span>' +
-          '<div class="text-right px-2 sm:px-2.5 py-1 rounded-xl bg-slate-50 border border-slate-200">' +
+          '<div class="text-right px-2.5 py-1 rounded-xl bg-slate-50 border border-slate-200">' +
             '<div class="text-[9px] uppercase font-bold text-slate-400 leading-none">Time left</div>' +
-            '<div id="pdfx-clock" class="text-sm sm:text-xl font-extrabold text-slate-900 tabular-nums leading-tight">--:--</div>' +
+            '<div id="pdfx-clock" class="text-base sm:text-xl font-extrabold text-slate-900 tabular-nums leading-tight">--:--</div>' +
           '</div>' +
-          '<button type="button" onclick="pdfxStudent.toggleMobileOmr(true)" class="lg:hidden min-h-[40px] px-2.5 py-2 rounded-xl border border-slate-200 bg-white text-xs font-extrabold text-slate-700">OMR <span id="pdfx-mob-omr-count" class="text-red-600">' + answered + '/' + total + '</span></button>' +
-          '<button type="button" id="pdfx-submit-btn" onclick="pdfxStudent.submit(false)" class="min-h-[40px] rounded-xl px-3 sm:px-5 py-2 sm:py-2.5 font-bold text-xs sm:text-sm ' + primary + ' shadow-sm">Submit</button>' +
+          '<button type="button" onclick="pdfxStudent.toggleMobileOmr(true)" class="lg:hidden px-2.5 py-2 rounded-xl border border-slate-200 bg-white text-xs font-extrabold text-slate-700">OMR <span id="pdfx-mob-omr-count" class="text-[#0A8F5B]">' + answered + '/' + total + '</span></button>' +
+          '<button type="button" id="pdfx-submit-btn" onclick="pdfxStudent.submit(false)" class="rounded-xl px-3.5 sm:px-5 py-2 sm:py-2.5 font-bold text-xs sm:text-sm ' + primary + ' shadow-sm">Submit</button>' +
         '</div>' +
       '</header>' +
 
       /* Mobile PDF Sub-toolbar */
-      '<div class="md:hidden shrink-0 bg-white border-b border-slate-200 px-2.5 py-1.5 flex items-center justify-between gap-2 text-xs">' +
-        '<div class="flex items-center gap-1">' +
-          '<button type="button" onclick="pdfxStudent.changePage(pdfxStudent._page() - 1)" class="min-h-[36px] px-2.5 py-1 rounded-lg border border-slate-200 font-bold text-slate-700">‹ Page</button>' +
+      '<div class="md:hidden shrink-0 bg-white border-b border-slate-200 px-3 py-1.5 flex items-center justify-between gap-2 text-xs">' +
+        '<div class="flex items-center gap-1.5">' +
+          '<button type="button" onclick="pdfxStudent.changePage(pdfxStudent._page() - 1)" class="px-2.5 py-1 rounded-lg border border-slate-200 font-bold text-slate-700">‹ Page</button>' +
           '<span id="pdfx-pages-mob" class="font-bold text-slate-600 px-1 tabular-nums">PDF</span>' +
-          '<button type="button" onclick="pdfxStudent.changePage(pdfxStudent._page() + 1)" class="min-h-[36px] px-2.5 py-1 rounded-lg border border-slate-200 font-bold text-slate-700">Page ›</button>' +
+          '<button type="button" onclick="pdfxStudent.changePage(pdfxStudent._page() + 1)" class="px-2.5 py-1 rounded-lg border border-slate-200 font-bold text-slate-700">Page ›</button>' +
         '</div>' +
         '<div class="flex items-center gap-1">' +
-          '<button type="button" onclick="pdfxStudent.setZoom(-0.2)" class="min-h-[36px] min-w-[36px] px-2.5 py-1 rounded-lg border border-slate-200 font-bold">−</button>' +
-          '<button type="button" onclick="pdfxStudent.setZoom(\'fit\')" id="pdfx-zoom-label-mob" class="min-h-[36px] px-2.5 py-1 rounded-lg bg-slate-100 font-bold text-slate-700">Fit</button>' +
-          '<button type="button" onclick="pdfxStudent.setZoom(0.2)" class="min-h-[36px] min-w-[36px] px-2.5 py-1 rounded-lg border border-slate-200 font-bold">+</button>' +
+          '<button type="button" onclick="pdfxStudent.setZoom(-0.2)" class="px-2.5 py-1 rounded-lg border border-slate-200 font-bold">−</button>' +
+          '<button type="button" onclick="pdfxStudent.setZoom(\'fit\')" id="pdfx-zoom-label-mob" class="px-2 py-1 rounded-lg bg-slate-100 font-bold text-slate-700">Fit</button>' +
+          '<button type="button" onclick="pdfxStudent.setZoom(0.2)" class="px-2.5 py-1 rounded-lg border border-slate-200 font-bold">+</button>' +
         '</div>' +
       '</div>' +
 
       /* Split Workspace: Left = PDF Paper | Right (PC) = OMR Answer Sheet */
       '<div class="flex-1 min-h-0 grid grid-cols-1 lg:grid-cols-[minmax(0,1fr)_390px] xl:grid-cols-[minmax(0,1fr)_420px]">' +
         /* PDF Scrollable Canvas Pane */
-        '<div id="pdfx-pdf-scroll" class="overflow-auto bg-slate-200/75 p-2 sm:p-5 pb-40 lg:pb-8">' +
+        '<div id="pdfx-pdf-scroll" class="overflow-auto bg-slate-200/75 p-2 sm:p-5 pb-36 lg:pb-8">' +
           '<div id="pdfx-pages-host" class="space-y-4"><div class="py-16 text-center text-slate-500 text-sm font-semibold">Loading question paper PDF…</div></div>' +
         '</div>' +
 
@@ -891,36 +891,36 @@
           '<div class="p-4 border-b border-slate-100 space-y-3 shrink-0">' +
             '<div class="flex items-center justify-between">' +
               '<h2 class="font-extrabold text-slate-900 text-sm">Answer Sheet (OMR)</h2>' +
-              '<span id="pdfx-answered-count" class="text-xs font-extrabold text-red-700 bg-red-50 px-2.5 py-1 rounded-full">' + answered + ' / ' + total + '</span>' +
+              '<span id="pdfx-answered-count" class="text-xs font-extrabold text-[#0A8F5B] bg-[#FFF9DB] px-2.5 py-1 rounded-full">' + answered + ' / ' + total + '</span>' +
             '</div>' +
-            '<div class="w-full h-1.5 bg-slate-100 rounded-full overflow-hidden"><div id="pdfx-omr-progress" class="h-full bg-red-600 transition-all" style="width:' + (total ? Math.round((answered / total) * 100) : 0) + '%"></div></div>' +
+            '<div class="w-full h-1.5 bg-slate-100 rounded-full overflow-hidden"><div id="pdfx-omr-progress" class="h-full bg-[#FFC907] transition-all" style="width:' + (total ? Math.round((answered / total) * 100) : 0) + '%"></div></div>' +
             '<div id="pdfx-omr-filters" class="flex gap-1.5"></div>' +
           '</div>' +
           '<div id="pdfx-omr-list" class="flex-1 overflow-y-auto p-3"></div>' +
           '<div class="p-3 border-t border-slate-100 bg-slate-50/70 flex items-center gap-2 shrink-0">' +
-            '<button type="button" onclick="pdfxStudent.jumpUnanswered()" class="min-h-[44px] px-3 py-2.5 rounded-xl border border-slate-300 bg-white hover:bg-slate-50 text-xs font-bold text-slate-700">Next blank</button>' +
-            '<button type="button" id="pdfx-submit-side-btn" onclick="pdfxStudent.submit(false)" class="flex-1 min-h-[44px] py-2.5 rounded-xl text-sm font-bold ' + primary + ' shadow-sm">Submit Exam</button>' +
+            '<button type="button" onclick="pdfxStudent.jumpUnanswered()" class="px-3 py-2.5 rounded-xl border border-slate-300 bg-white hover:bg-slate-50 text-xs font-bold text-slate-700">Next blank</button>' +
+            '<button type="button" id="pdfx-submit-side-btn" onclick="pdfxStudent.submit(false)" class="flex-1 py-2.5 rounded-xl text-sm font-bold ' + primary + ' shadow-sm">Submit Exam</button>' +
           '</div>' +
         '</aside>' +
       '</div>' +
 
       /* Mobile Fixed Bottom Quick Answer Bar */
-      '<div id="pdfx-answerbar" class="lg:hidden fixed bottom-0 left-0 right-0 z-30 bg-white/95 backdrop-blur-md border-t border-slate-200 shadow-2xl px-3 py-2.5 pb-safe"></div>' +
+      '<div id="pdfx-answerbar" class="lg:hidden fixed bottom-0 left-0 right-0 z-30 bg-white/95 backdrop-blur-md border-t border-slate-200 shadow-2xl px-3 py-2.5"></div>' +
 
       /* Mobile Full OMR Sheet Drawer */
       '<div id="pdfx-mobile-omr" class="hidden lg:hidden fixed inset-0 z-40 bg-slate-900/50 backdrop-blur-xs flex flex-col justify-end">' +
-        '<div class="bg-white rounded-t-3xl max-h-[85dvh] flex flex-col shadow-2xl">' +
+        '<div class="bg-white rounded-t-3xl max-h-[85vh] flex flex-col shadow-2xl">' +
           '<div class="p-4 border-b border-slate-100 space-y-3 shrink-0">' +
             '<div class="flex items-center justify-between">' +
               '<h3 class="font-extrabold text-slate-900">All Questions — OMR Sheet</h3>' +
-              '<button type="button" onclick="pdfxStudent.toggleMobileOmr(false)" class="min-h-[40px] px-3.5 py-1.5 rounded-xl bg-slate-100 text-xs font-bold text-slate-700">Close</button>' +
+              '<button type="button" onclick="pdfxStudent.toggleMobileOmr(false)" class="px-3 py-1.5 rounded-xl bg-slate-100 text-xs font-bold text-slate-700">Close</button>' +
             '</div>' +
             '<div id="pdfx-mobile-omr-filters" class="flex gap-1.5"></div>' +
           '</div>' +
           '<div id="pdfx-mobile-omr-list" class="flex-1 overflow-y-auto p-3"></div>' +
-          '<div class="p-3 pb-safe border-t border-slate-100 flex gap-2 shrink-0 bg-slate-50">' +
-            '<button type="button" onclick="pdfxStudent.jumpUnanswered();pdfxStudent.toggleMobileOmr(false)" class="min-h-[44px] px-3.5 py-2.5 rounded-xl border border-slate-300 bg-white text-xs font-bold text-slate-700">Next blank</button>' +
-            '<button type="button" onclick="pdfxStudent.submit(false)" class="flex-1 min-h-[44px] py-2.5 rounded-xl text-sm font-bold ' + primary + '">Submit Exam</button>' +
+          '<div class="p-3 border-t border-slate-100 flex gap-2 shrink-0 bg-slate-50">' +
+            '<button type="button" onclick="pdfxStudent.jumpUnanswered();pdfxStudent.toggleMobileOmr(false)" class="px-3.5 py-2.5 rounded-xl border border-slate-300 bg-white text-xs font-bold text-slate-700">Next blank</button>' +
+            '<button type="button" onclick="pdfxStudent.submit(false)" class="flex-1 py-2.5 rounded-xl text-sm font-bold ' + primary + '">Submit Exam</button>' +
           '</div>' +
         '</div>' +
       '</div>' +
@@ -1020,12 +1020,12 @@
 
   function resultPage() {
     var r = S.result || {};
-    var review = S.review ? '<div class="' + card + ' p-4 sm:p-5"><h2 class="font-extrabold mb-3">Answer review</h2><div class="grid grid-cols-4 sm:grid-cols-8 gap-2">' +
+    var review = S.review ? '<div class="' + card + ' p-5"><h2 class="font-extrabold mb-3">Answer review</h2><div class="grid grid-cols-4 sm:grid-cols-8 gap-2">' +
       Object.keys(S.review.correct_answers || {}).sort(function (a, b) { return Number(a) - Number(b); }).map(function (q) {
         var your = S.review.answers[q], correct = S.review.correct_answers[q];
         return '<div class="rounded-xl p-2 text-center ' + (Number(your) === Number(correct) ? 'bg-emerald-50 text-emerald-700' : 'bg-rose-50 text-rose-700') + '"><div class="text-[10px] font-bold">Q' + q + '</div><b>' + (your ? LETTERS[Number(your) - 1] : '—') + ' / ' + LETTERS[Number(correct) - 1] + '</b></div>';
       }).join('') + '</div></div>' : '<p class="text-sm text-slate-500">Answer review is not available yet or is disabled for this exam.</p>';
-    return '<div class="max-w-3xl mx-auto space-y-5"><div class="' + card + ' p-5 sm:p-7 text-center"><div class="text-3xl sm:text-4xl mb-2">✓</div><h1 class="text-xl sm:text-2xl font-extrabold text-slate-900">Exam submitted</h1><p class="text-xs sm:text-sm text-slate-500 mt-1">' + (r.auto_submitted ? 'Your time ended and the exam was submitted automatically.' : 'Your answers have been submitted successfully.') + '</p><div class="text-3xl sm:text-4xl font-extrabold text-red-700 mt-5">' + esc(r.score) + '</div><div class="text-xs text-slate-500">Score</div><div class="grid grid-cols-3 gap-2.5 sm:gap-3 mt-6"><div class="bg-emerald-50 rounded-xl p-3"><b class="text-lg sm:text-xl text-emerald-700">' + (r.correct_count || 0) + '</b><div class="text-[11px] sm:text-xs text-slate-500">Correct</div></div><div class="bg-rose-50 rounded-xl p-3"><b class="text-lg sm:text-xl text-rose-700">' + (r.wrong_count || 0) + '</b><div class="text-[11px] sm:text-xs text-slate-500">Wrong</div></div><div class="bg-slate-100 rounded-xl p-3"><b class="text-lg sm:text-xl text-slate-700">' + (r.skipped_count || 0) + '</b><div class="text-[11px] sm:text-xs text-slate-500">Skipped</div></div></div><div class="text-sm font-bold mt-4">' + esc(r.percentage) + '%</div></div>' + review + '<button type="button" onclick="pdfxStudent.back()" class="w-full sm:w-auto min-h-[44px] rounded-xl px-5 py-3 font-bold text-sm ' + primary + '">Back to exams</button></div>';
+    return '<div class="max-w-3xl mx-auto space-y-5"><div class="' + card + ' p-7 text-center"><div class="text-4xl mb-2">✓</div><h1 class="text-2xl font-extrabold text-slate-900">Exam submitted</h1><p class="text-sm text-slate-500 mt-1">' + (r.auto_submitted ? 'Your time ended and the exam was submitted automatically.' : 'Your answers have been submitted successfully.') + '</p><div class="text-4xl font-extrabold text-[#0A8F5B] mt-5">' + esc(r.score) + '</div><div class="text-xs text-slate-500">Score</div><div class="grid grid-cols-3 gap-3 mt-6"><div class="bg-emerald-50 rounded-xl p-3"><b class="text-xl text-emerald-700">' + (r.correct_count || 0) + '</b><div class="text-xs text-slate-500">Correct</div></div><div class="bg-rose-50 rounded-xl p-3"><b class="text-xl text-rose-700">' + (r.wrong_count || 0) + '</b><div class="text-xs text-slate-500">Wrong</div></div><div class="bg-slate-100 rounded-xl p-3"><b class="text-xl text-slate-700">' + (r.skipped_count || 0) + '</b><div class="text-xs text-slate-500">Skipped</div></div></div><div class="text-sm font-bold mt-4">' + esc(r.percentage) + '%</div></div>' + review + '<button type="button" onclick="pdfxStudent.back()" class="rounded-xl px-5 py-3 font-bold text-sm ' + primary + '">Back to exams</button></div>';
   }
 
   function render() {

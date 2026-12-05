@@ -5,13 +5,13 @@
 
 export default function App() {
   const params = new URLSearchParams(typeof window !== 'undefined' ? window.location.search : '');
-  params.set('v', '20261204e');
+  params.set('v', '20261204d');
   const portalSrc = `./portal/index.html?${params.toString()}`;
 
   return (
     <main className="w-screen h-screen overflow-hidden bg-white">
       <iframe
-        title="Dasun Kumara | Business Studies Portal"
+        title="Ishan Chamara Academic & Exam Portal"
         src={portalSrc}
         className="w-full h-full border-0 block"
       />
